@@ -10,6 +10,7 @@
 **A lightweight, native macOS menu bar utility with a Liquid Glass interface — combining real-time system monitoring, window management, keyboard lock, quick mirror, and smart clipboard history.**
 
 <p align="center">
+  <img src="https://img.shields.io/badge/version-v1.1.2-0A84FF?style=for-the-badge" alt="Version v1.1.2" />
   <img src="https://img.shields.io/badge/macOS-14.0+-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14.0+" />
   <img src="https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6" />
   <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=for-the-badge" alt="SwiftUI + AppKit" />
@@ -17,7 +18,7 @@
   <a href="https://ko-fi.com/A0A72B59US"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Ko-fi" /></a>
 </p>
 
-[Download Latest Release](https://github.com/NguyenThanhDat2004/OneDash/releases/latest) •
+[Download Latest Release](https://github.com/NguyenThanhDat2004/One_Dash_for_MacOS/releases/latest) •
 [Features](#-features) •
 [Installation](#-installation) •
 [Permissions](#-permissions) •
@@ -40,11 +41,11 @@ Real-time telemetry powered by low-level Mach/BSD system APIs with minimal overh
 - One-click instant camera preview directly from the menu bar — ideal for quick checks before meetings.
 
 ### ⌨️ Clean Mode (Keyboard Lock)
-- Hardware-level keyboard lock so you can safely wipe down your MacBook keyboard without triggering accidental keystrokes.
-- Displays an animated lock overlay; click the OneDash menu bar icon to unlock.
+- Hardware-level physical keyboard lock (`CGEventTap` via Objective-C) so you can safely wipe down your MacBook keyboard without triggering accidental keystrokes, while keeping virtual keyboards usable.
+- Automatically resets modifier flags on unlock and displays an animated lock overlay; click the OneDash menu bar icon to unlock.
 
 ### 🪟 Window Management
-Snap the frontmost window cleanly without leaving your workflow:
+Snap the frontmost window cleanly with pixel-snapped precision without leaving your workflow:
 
 | Layout | Description |
 | :--- | :--- |
@@ -54,12 +55,12 @@ Snap the frontmost window cleanly without leaving your workflow:
 | **Right Half** | Snap active window to the right half of the screen |
 
 ### 📋 Smart Clipboard History
-- Stores up to **20 items** supporting both **text** and **images**.
+- Continuous background polling (**200ms**) for instant capture of both **text** and **images** (up to **20 items**).
 - Built-in **Levenshtein similarity deduplication** to prevent near-duplicate text clutter.
-- Instant popup preview, one-click copy, and **Clear All** support.
+- Instant popup preview that auto-dismisses when closing the panel or switching apps, with one-click copy and **Clear All** support.
 
 ### 🫧 Native Liquid Glass UI
-- Built on a custom borderless, transparent `NSPanel` (`GlassPanelController`) instead of a standard `NSPopover`.
+- Built on a custom borderless, transparent `NSPanel` (`GlassPanelController`) instead of a standard `NSPopover`, with lightweight canvas-based animations.
 - Adapts automatically with native `.glassEffect(.clear)` on **macOS 26+** and a clean transparent presentation on **macOS 14–15**.
 - Closes automatically on outside click or `Esc`.
 
@@ -99,7 +100,7 @@ Snap the frontmost window cleanly without leaving your workflow:
 │  │  📋 Clipboard History  (12)  › │  │
 │  ╰────────────────────────────────╯  │
 ├──────────────────────────────────────┤
-│  Quit                         v1.0.0 │
+│  Quit                         v1.1.2 │
 ╰──────────────────────────────────────╯
 ```
 
@@ -108,8 +109,8 @@ Snap the frontmost window cleanly without leaving your workflow:
 ## 🚀 Installation
 
 ### Option 1: Direct Download (Recommended)
-1. Download `OneDash.zip` from the [GitHub Releases](https://github.com/NguyenThanhDat2004/OneDash/releases/latest) page.
-2. Unzip and move **OneDash.app** into `/Applications`.
+1. Download `OneDash-v1.1.2.dmg` from the [GitHub Releases](https://github.com/NguyenThanhDat2004/One_Dash_for_MacOS/releases/latest) page.
+2. Open the `.dmg` file and drag **OneDash.app** into `/Applications`.
 3. If macOS Gatekeeper blocks the unsigned binary on first launch, clear the quarantine flag:
    ```bash
    xattr -dr com.apple.quarantine /Applications/OneDash.app
