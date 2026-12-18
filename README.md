@@ -57,7 +57,7 @@ Snap the frontmost window cleanly with pixel-snapped precision without leaving y
 ### 📋 Smart Clipboard History
 - Continuous background polling (**200ms**) for instant capture of both **text** and **images** (up to **20 items**).
 - Built-in **Levenshtein similarity deduplication** to prevent near-duplicate text clutter.
-- Instant popup preview that auto-dismisses when closing the panel or switching apps, with one-click copy and **Clear All** support.
+- Instant popup preview that auto-dismisses when closing the panel or switching apps, with one-click copy and **Clear All** support (This feature is currently in the research phase and has not yet been implemented).
 
 ### 🫧 Native Liquid Glass UI
 - Built on a custom borderless, transparent `NSPanel` (`GlassPanelController`) instead of a standard `NSPopover`, with lightweight canvas-based animations.
