@@ -81,20 +81,20 @@
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0c0d14;
-      --surface: #151621;
-      --surface-glass: rgba(21, 22, 33, 0.78);
-      --surface-soft: #1e202e;
-      --border: rgba(244, 240, 232, 0.1);
+      --bg: #0c101b;
+      --surface: #151b2b;
+      --surface-glass: rgba(21, 27, 43, 0.78);
+      --surface-soft: #1d2538;
+      --border: rgba(244, 240, 232, 0.11);
       --border-strong: rgba(244, 240, 232, 0.22);
       --text: #f4f0e8;
-      --muted: rgba(244, 240, 232, 0.66);
-      --howto-text: rgba(244, 240, 232, 0.82);
+      --muted: rgba(244, 240, 232, 0.68);
+      --howto-text: rgba(244, 240, 232, 0.84);
       --code-text: #e2c7a8;
       --pre-text: #e8dfd2;
       --accent: #c8a27a;
       --accent-hover: #dbb995;
-      --accent-soft: rgba(200, 162, 122, 0.16);
+      --accent-soft: rgba(200, 162, 122, 0.18);
       --track: rgba(244, 240, 232, 0.14);
 
       --bar-cpu: #c8a27a;
@@ -102,8 +102,8 @@
       --bar-disk: #e09f5a;
 
       --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      --card-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(200, 162, 122, 0.24);
-      --panel-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(120, 140, 255, 0.08);
+      --card-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(173, 216, 255, 0.22);
+      --panel-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(130, 180, 255, 0.1);
       --ux-accent: #b7a4ff;
     }
 
@@ -135,7 +135,7 @@
       z-index: 9999;
     }
 
-    /* ---------- Ambient Background (Light Mode + Cực quang mùa đông Dark Mode) ---------- */
+    /* ---------- Ambient Background (Light nắng ấm / Dark mùa đông tuyết rơi) ---------- */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -174,66 +174,79 @@
       opacity: 0;
       transition: opacity 0.75s ease;
       background:
-        radial-gradient(ellipse 46% 36% at 18% 14%, rgba(106, 87, 242, 0.2), transparent 65%),
-        radial-gradient(ellipse 42% 32% at 84% 22%, rgba(61, 139, 255, 0.18), transparent 65%),
-        radial-gradient(ellipse 40% 28% at 52% 88%, rgba(164, 198, 244, 0.12), transparent 65%);
-      filter: blur(28px);
-      animation: auroraDrift 16s ease-in-out infinite alternate;
+        radial-gradient(ellipse 46% 36% at 18% 12%, rgba(125, 180, 255, 0.2), transparent 65%),
+        radial-gradient(ellipse 42% 32% at 84% 20%, rgba(160, 210, 255, 0.16), transparent 65%),
+        radial-gradient(ellipse 50% 30% at 50% 92%, rgba(180, 220, 255, 0.14), transparent 70%);
+      filter: blur(30px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
     }
 
-    :root[data-theme="dark"] .ambient-aurora {
-      opacity: 1;
-    }
+    :root[data-theme="dark"] .ambient-aurora { opacity: 1; }
 
     @keyframes auroraDrift {
       0% { transform: translate3d(-2%, -1%, 0) scale(1); }
       100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
     }
 
-    /* ---------- Canvas Tuyết rơi & Đọng lại (chỉ hiện trong Dark Mode) ---------- */
-    #snowCanvas {
+    /* ---------- Canvas Tuyết Rơi & Mini-game Người Tuyết (Dark Mode) ---------- */
+    .snow-canvas {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-      z-index: 35;
+      z-index: 25;
       opacity: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.55s ease;
     }
 
-    :root[data-theme="dark"] #snowCanvas {
+    :root[data-theme="dark"] .snow-canvas {
       opacity: 1;
     }
 
-    /* ---------- Tuyết đọng mềm trên nóc các thẻ (Dark Mode) ---------- */
-    .panel::before,
-    .feature-card::before,
-    .install::before {
-      content: "";
-      position: absolute;
-      top: -7px;
-      left: 12px;
-      right: 12px;
-      height: 11px;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cpath d='M0,11 C18,3 38,3 56,7 C74,11 96,2 120,4 C144,6 168,1 190,6 C210,10 226,5 240,11 L240,13 C216,16 184,13 156,15 C124,17 90,12 60,15 C32,17 12,14 0,13 Z' fill='%23eef4ff'/%3E%3C/svg%3E");
-      background-size: 240px 100%;
-      background-repeat: repeat-x;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+    .snow-hud {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(21, 27, 43, 0.82);
+      border: 1px solid rgba(200, 225, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #eef5ff;
+      font-size: 0.78rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
       opacity: 0;
-      transform: scaleY(0);
-      transform-origin: bottom center;
-      transition: opacity 0.4s ease, transform 0.55s var(--ux-ease);
-      z-index: 2;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s var(--ux-ease);
     }
 
-    :root[data-theme="dark"] .panel::before,
-    :root[data-theme="dark"] .feature-card::before,
-    :root[data-theme="dark"] .install::before {
-      opacity: 0.94;
-      transform: scaleY(1);
-      transition: opacity 0.55s ease 0.15s, transform 2.2s cubic-bezier(.22, .61, .36, 1) 0.15s;
+    :root[data-theme="dark"] .snow-hud {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .snow-hud-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 225, 255, 0.32);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .snow-hud-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     /* ---------- Layout ---------- */
@@ -241,8 +254,9 @@
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 0 24px 92px;
+      padding: 0 24px 132px;
       position: relative;
+      z-index: 1;
     }
 
     a { color: inherit; }
@@ -261,17 +275,10 @@
       transition: transform 0.35s var(--ux-spring), box-shadow 0.3s ease;
     }
 
-    .logo-box:hover {
-      transform: scale(1.05) rotate(-2deg);
-    }
+    .logo-box:hover { transform: scale(1.05) rotate(-2deg); }
+    .logo-box svg { width: 100%; height: 100%; display: block; }
 
-    .logo-box svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* ---------- Header (Sticky glass) ---------- */
+    /* ---------- Header ---------- */
     header {
       position: sticky;
       top: 0;
@@ -303,16 +310,9 @@
       flex-shrink: 0;
     }
 
-    .brand .logo-box {
-      width: 34px;
-      height: 34px;
-    }
+    .brand .logo-box { width: 34px; height: 34px; }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
 
     .nav-links a {
       color: var(--muted);
@@ -340,20 +340,10 @@
     .nav-links a:hover { color: var(--text); }
     .nav-links a:hover::after { width: 100%; }
 
-    .nav-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
+    .nav-controls { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
     /* ---------- Nút Dark Mode #447 ---------- */
-    .u447-wrap {
-      position: relative;
-      width: 64px;
-      height: 27px;
-      flex-shrink: 0;
-    }
+    .u447-wrap { position: relative; width: 64px; height: 27px; flex-shrink: 0; }
 
     .u447 {
       position: absolute;
@@ -482,11 +472,7 @@
       transition: opacity 0.18s ease, transform 0.22s var(--ux-ease);
     }
 
-    .lang-dropdown.open .lang-menu {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
+    .lang-dropdown.open .lang-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
 
     .lang-option {
       display: flex;
@@ -511,7 +497,7 @@
     .lang-check { font-size: 0.82rem; color: var(--accent); opacity: 0; }
     .lang-option.active .lang-check { opacity: 1; }
 
-    /* ---------- Scroll & Entrance Reveal ---------- */
+    /* ---------- Scroll Reveal ---------- */
     .reveal {
       opacity: 0;
       transform: translateY(18px);
@@ -519,10 +505,7 @@
       transition-delay: var(--reveal-delay, 0ms);
     }
 
-    .reveal.in-view {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -600,7 +583,6 @@
 
     /* ---------- Panel Mockup ---------- */
     .panel {
-      position: relative;
       width: 100%;
       max-width: 420px;
       margin: 0 auto;
@@ -613,10 +595,7 @@
       animation: panelFloat 6s ease-in-out infinite;
     }
 
-    .panel:hover {
-      animation-play-state: paused;
-      transform: translateY(-4px);
-    }
+    .panel:hover { animation-play-state: paused; transform: translateY(-4px); }
 
     @keyframes panelFloat {
       0%, 100% { transform: translateY(0); }
@@ -778,14 +757,9 @@
     h2 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 720; letter-spacing: -0.015em; margin-bottom: 20px; }
     .features { padding: 8px 0 60px; }
 
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px 16px;
-    }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
     .feature-card {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -797,12 +771,7 @@
       transition: transform 0.28s var(--ux-ease), border-color 0.22s ease, box-shadow 0.28s ease, background 0.35s ease;
     }
 
-    .feature-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-strong);
-      box-shadow: var(--card-shadow-hover);
-    }
-
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: var(--card-shadow-hover); }
     .feature-card h3 { font-size: 0.99rem; font-weight: 680; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .feature-card p { font-size: 0.9rem; color: var(--muted); }
     .feature-card .how-to {
@@ -837,7 +806,6 @@
 
     /* ---------- Install & Quick Start ---------- */
     .install {
-      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -898,27 +866,16 @@
     /* ---------- Responsive: Tablet (641px - 1024px) ---------- */
     @media (max-width: 1024px) {
       .container, .nav { max-width: 860px; padding-left: 20px; padding-right: 20px; }
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 36px;
-        padding: 40px 0 48px;
-      }
+      .hero { grid-template-columns: 1fr; gap: 36px; padding: 40px 0 48px; }
       .subtitle { max-width: 620px; }
       .panel { max-width: 460px; }
-      .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 18px 14px;
-      }
+      .features-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
     }
 
     /* ---------- Responsive: Mobile (<= 640px) ---------- */
     @media (max-width: 640px) {
-      .container { padding: 0 16px 72px; }
-      .nav {
-        padding: 10px 16px;
-        flex-wrap: wrap;
-        gap: 8px 12px;
-      }
+      .container { padding: 0 16px 120px; }
+      .nav { padding: 10px 16px; flex-wrap: wrap; gap: 8px 12px; }
       .brand { order: 1; }
       .nav-controls { order: 2; margin-left: auto; }
       .nav-links {
@@ -945,12 +902,13 @@
       .win-grid { grid-template-columns: repeat(2, 1fr); }
 
       .features { padding: 4px 0 40px; }
-      .features-grid { grid-template-columns: 1fr; gap: 18px; }
+      .features-grid { grid-template-columns: 1fr; gap: 12px; }
       .feature-card { padding: 16px; }
 
       .install { padding: 18px 16px; margin-bottom: 40px; }
       pre { font-size: 0.78rem; padding: 12px; }
 
+      .snow-hud { right: 10px; left: 10px; bottom: 10px; justify-content: space-between; font-size: 0.72rem; }
       footer { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
 
@@ -973,8 +931,12 @@
     <div class="ambient-aurora"></div>
   </div>
 
-  <!-- Lớp tuyết rơi & đọng lại ở đáy màn hình (Dark Mode) -->
-  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <!-- Canvas tuyết rơi đọng lại & mini-game người tuyết (chỉ hiện trong Dark Mode) -->
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="snow-hud" id="snowHud">
+    <span id="snowHint">Sweep bottom snow to roll a snowman ☃️</span>
+    <button class="snow-hud-btn" id="snowResetBtn" type="button">Reset</button>
+  </div>
 
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1411,243 +1373,6 @@ open /Applications/OneDash.app</pre>
   </div>
 
   <script>
-    // ---------- Hệ thống Tuyết rơi & Đọng lại (chỉ chạy trong Dark Mode) ----------
-    const snowController = (function () {
-      const canvas = document.getElementById('snowCanvas');
-      if (!canvas) return { sync: () => {} };
-      const ctx = canvas.getContext('2d');
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // Sprite bông tuyết tròn mềm giúp render 60–120fps siêu nhẹ
-      const sprite = document.createElement('canvas');
-      sprite.width = 24;
-      sprite.height = 24;
-      const sCtx = sprite.getContext('2d');
-      const sGrad = sCtx.createRadialGradient(12, 12, 1, 12, 12, 12);
-      sGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      sGrad.addColorStop(0.55, 'rgba(235, 244, 255, 0.85)');
-      sGrad.addColorStop(1, 'rgba(220, 236, 255, 0)');
-      sCtx.fillStyle = sGrad;
-      sCtx.fillRect(0, 0, 24, 24);
-
-      const BIN = 4; // Độ mịn bề mặt lớp tuyết đọng (px/cột)
-      let W = 0;
-      let H = 0;
-      let cols = 0;
-      let maxBankHeight = 34;
-      let snowBank = new Float32Array(0);
-      let flakes = [];
-      let rafId = null;
-      let running = false;
-      let fadeStopTimer = null;
-      let lastTime = 0;
-
-      function targetFlakeCount() {
-        if (W <= 640) return 52;
-        if (W <= 1024) return 80;
-        return 112;
-      }
-
-      function createFlake(scatterY) {
-        const r = 1.4 + Math.random() * 2.9;
-        return {
-          x: Math.random() * W,
-          y: scatterY ? Math.random() * H : -12 - Math.random() * 24,
-          r: r,
-          vy: 0.48 + (r / 4.3) * 1.18 + Math.random() * 0.25,
-          vx: (Math.random() - 0.5) * 0.32,
-          sway: 0.22 + Math.random() * 0.45,
-          angle: Math.random() * Math.PI * 2,
-          wobbleSpeed: 0.012 + Math.random() * 0.02,
-          opacity: 0.48 + Math.random() * 0.48
-        };
-      }
-
-      function seedBaseBank() {
-        for (let i = 0; i < cols; i++) {
-          snowBank[i] = 3.2 + Math.sin(i * 0.08) * 1.5 + Math.cos(i * 0.19) * 1.0;
-        }
-      }
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const nextW = window.innerWidth;
-        const nextH = window.innerHeight;
-        if (!nextW || !nextH) return;
-
-        const oldBank = snowBank;
-        const oldCols = cols;
-
-        W = nextW;
-        H = nextH;
-        canvas.width = Math.floor(W * dpr);
-        canvas.height = Math.floor(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        maxBankHeight = W <= 640 ? 22 : 34;
-        cols = Math.max(2, Math.ceil(W / BIN) + 1);
-        snowBank = new Float32Array(cols);
-
-        if (oldCols > 1) {
-          for (let i = 0; i < cols; i++) {
-            const src = Math.min(oldCols - 1, Math.floor((i / (cols - 1)) * (oldCols - 1)));
-            snowBank[i] = Math.min(maxBankHeight + 4, oldBank[src]);
-          }
-        } else {
-          seedBaseBank();
-        }
-
-        const desired = targetFlakeCount();
-        while (flakes.length < desired) flakes.push(createFlake(true));
-        if (flakes.length > desired) flakes.length = desired;
-
-        if (reduceMotion) draw();
-      }
-
-      function depositSnow(x, r) {
-        const idx = Math.max(0, Math.min(cols - 1, Math.round(x / BIN)));
-        const rad = 5;
-        const gain = r * 0.42;
-        for (let k = -rad; k <= rad; k++) {
-          const j = idx + k;
-          if (j >= 0 && j < cols) {
-            const falloff = Math.cos((k / (rad + 1)) * (Math.PI / 2));
-            const cap = maxBankHeight + Math.sin(j * 0.11) * 4;
-            if (snowBank[j] < cap) {
-              snowBank[j] = Math.min(cap, snowBank[j] + gain * falloff);
-            }
-          }
-        }
-      }
-
-      function smoothBank() {
-        for (let i = 0; i < cols - 1; i++) {
-          const diff = snowBank[i] - snowBank[i + 1];
-          if (Math.abs(diff) > 0.9) {
-            const transfer = diff * 0.18;
-            snowBank[i] -= transfer;
-            snowBank[i + 1] += transfer;
-          }
-        }
-      }
-
-      function drawBank() {
-        if (cols < 2) return;
-        let maxY = H;
-        for (let i = 0; i < cols; i++) {
-          const py = H - snowBank[i];
-          if (py < maxY) maxY = py;
-        }
-
-        ctx.beginPath();
-        ctx.moveTo(0, H);
-        ctx.lineTo(0, H - snowBank[0]);
-        for (let i = 1; i < cols; i++) {
-          const px = i * BIN;
-          const py = H - snowBank[i];
-          const prevX = (i - 1) * BIN;
-          const prevY = H - snowBank[i - 1];
-          const mx = (prevX + px) * 0.5;
-          const my = (prevY + py) * 0.5;
-          ctx.quadraticCurveTo(prevX, prevY, mx, my);
-        }
-        ctx.lineTo(W, H - snowBank[cols - 1]);
-        ctx.lineTo(W, H);
-        ctx.closePath();
-
-        const grad = ctx.createLinearGradient(0, maxY - 2, 0, H);
-        grad.addColorStop(0, 'rgba(247, 250, 255, 0.95)');
-        grad.addColorStop(0.55, 'rgba(220, 232, 248, 0.92)');
-        grad.addColorStop(1, 'rgba(182, 204, 234, 0.9)');
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Viền sáng dịu phía trên lớp tuyết
-        ctx.beginPath();
-        ctx.moveTo(0, H - snowBank[0]);
-        for (let i = 1; i < cols; i++) {
-          const px = i * BIN;
-          const py = H - snowBank[i];
-          const prevX = (i - 1) * BIN;
-          const prevY = H - snowBank[i - 1];
-          ctx.quadraticCurveTo(prevX, prevY, (prevX + px) * 0.5, (prevY + py) * 0.5);
-        }
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, W, H);
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          ctx.globalAlpha = f.opacity;
-          const size = f.r * 2.4;
-          ctx.drawImage(sprite, f.x - size * 0.5, f.y - size * 0.5, size, size);
-        }
-        ctx.globalAlpha = 1;
-        drawBank();
-      }
-
-      function update(dt) {
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.angle += f.wobbleSpeed * dt;
-          f.x += (f.vx + Math.sin(f.angle) * f.sway) * dt;
-          f.y += f.vy * dt;
-
-          if (f.x < -10) f.x = W + 10;
-          else if (f.x > W + 10) f.x = -10;
-
-          const col = Math.max(0, Math.min(cols - 1, Math.round(f.x / BIN)));
-          if (f.y >= H - snowBank[col]) {
-            depositSnow(f.x, f.r);
-            flakes[i] = createFlake(false);
-          }
-        }
-        smoothBank();
-      }
-
-      function loop(now) {
-        if (!running) return;
-        const dt = Math.min((now - lastTime) / 16.67, 2.5);
-        lastTime = now;
-        update(dt);
-        draw();
-        rafId = requestAnimationFrame(loop);
-      }
-
-      function sync(isDark) {
-        if (fadeStopTimer) {
-          clearTimeout(fadeStopTimer);
-          fadeStopTimer = null;
-        }
-        if (reduceMotion) {
-          if (isDark) draw();
-          return;
-        }
-        if (isDark) {
-          if (!running) {
-            running = true;
-            lastTime = performance.now();
-            rafId = requestAnimationFrame(loop);
-          }
-        } else {
-          fadeStopTimer = setTimeout(() => {
-            running = false;
-            if (rafId) {
-              cancelAnimationFrame(rafId);
-              rafId = null;
-            }
-          }, 680);
-        }
-      }
-
-      resize();
-      window.addEventListener('resize', resize, { passive: true });
-      return { sync };
-    })();
-
     // ---------- Scroll Reveal Animation ----------
     const revealEls = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
@@ -1671,13 +1396,11 @@ open /Applications/OneDash.app</pre>
       const isDark = theme === 'dark';
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
       themeToggle.setAttribute('aria-checked', String(isDark));
-      snowController.sync(isDark);
       if (persist) localStorage.setItem('onedash_theme', isDark ? 'dark' : 'light');
     }
 
     const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
     themeToggle.setAttribute('aria-checked', String(initialTheme === 'dark'));
-    snowController.sync(initialTheme === 'dark');
 
     themeToggle.addEventListener('click', function () {
       const nextTheme = themeToggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
@@ -1714,7 +1437,409 @@ open /Applications/OneDash.app</pre>
       }).catch(() => {});
     });
 
-    // ---------- Hiệu ứng sống động nhẹ cho thanh CPU/RAM ----------
+    // ---------- Mini-game Tuyết Rơi Đọng Lại & Nặn Người Tuyết (Dark Mode) ----------
+    (function initSnowGame() {
+      const canvas = document.getElementById('snowCanvas');
+      const resetBtn = document.getElementById('snowResetBtn');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const CELL = 4; // Độ rộng mỗi cột tuyết đọng (px)
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let cols = 0;
+      let snowDepth = new Float32Array(0);
+
+      const flakes = [];
+      const snowballs = []; // Các quả cầu tuyết đã đặt yên / xếp chồng
+      const puffs = [];     // Bụi tuyết bay khi gạt
+      let activeBall = null;
+
+      const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, speed: 0, moving: false };
+      let idleTimer = null;
+
+      function isDarkMode() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+      }
+
+      function seedSnowFloor() {
+        for (let i = 0; i < cols; i++) {
+          const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
+          snowDepth[i] = Math.max(8, 22 + wave);
+        }
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const nextCols = Math.ceil(W / CELL) + 1;
+        const nextDepth = new Float32Array(nextCols);
+        for (let i = 0; i < nextCols; i++) {
+          nextDepth[i] = i < snowDepth.length ? snowDepth[i] : 20;
+        }
+        cols = nextCols;
+        snowDepth = nextDepth;
+        if (flakes.length === 0) {
+          seedSnowFloor();
+          const count = Math.min(130, Math.max(60, Math.floor(W / 10)));
+          for (let i = 0; i < count; i++) {
+            flakes.push(createFlake(Math.random() * H));
+          }
+        }
+      }
+
+      function createFlake(startY) {
+        return {
+          x: Math.random() * W,
+          y: startY !== undefined ? startY : -10 - Math.random() * 40,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.7 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.45,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.01 + Math.random() * 0.02,
+          alpha: 0.45 + Math.random() * 0.5
+        };
+      }
+
+      function groundY(x) {
+        const i = Math.max(0, Math.min(cols - 1, Math.round(x / CELL)));
+        return H - snowDepth[i];
+      }
+
+      function addSnowAt(x, amount) {
+        const ci = Math.max(0, Math.min(cols - 1, Math.round(x / CELL)));
+        const maxH = Math.min(82, H * 0.14);
+        for (let o = -2; o <= 2; o++) {
+          const idx = ci + o;
+          if (idx >= 0 && idx < cols) {
+            const factor = 1 - Math.abs(o) * 0.28;
+            snowDepth[idx] = Math.min(maxH, snowDepth[idx] + amount * factor);
+          }
+        }
+      }
+
+      function smoothSnow() {
+        for (let i = 1; i < cols - 1; i++) {
+          const avg = (snowDepth[i - 1] + snowDepth[i] + snowDepth[i + 1]) / 3;
+          snowDepth[i] += (avg - snowDepth[i]) * 0.06;
+        }
+      }
+
+      function spawnPuff(x, y, vx) {
+        for (let i = 0; i < 3; i++) {
+          puffs.push({
+            x, y,
+            vx: vx * 0.25 + (Math.random() - 0.5) * 2.2,
+            vy: -1.2 - Math.random() * 2,
+            r: 1.8 + Math.random() * 2.6,
+            life: 1
+          });
+        }
+      }
+
+      // Kiểm tra xem quả cầu tuyết đang giữ có thể xếp chồng lên quả cầu khác không
+      function dropActiveBall() {
+        if (!activeBall) return;
+        const b = activeBall;
+        activeBall = null;
+
+        // Tìm chồng tuyết gần nhất
+        let stackTarget = null;
+        let bestDist = 42;
+        for (const s of snowballs) {
+          if (Math.abs(s.x - b.x) < bestDist) {
+            if (!stackTarget || s.y < stackTarget.y) {
+              stackTarget = s;
+              bestDist = Math.abs(s.x - b.x);
+            }
+          }
+        }
+
+        if (stackTarget && stackTarget.tier < 3 && b.r <= stackTarget.r * 1.15) {
+          b.x = stackTarget.x;
+          b.tier = stackTarget.tier + 1;
+          b.y = stackTarget.y - stackTarget.r * 0.72 - b.r * 0.72;
+          b.parent = stackTarget;
+          if (b.tier === 2 || b.tier === 3) {
+            // Đảm bảo luôn có 1 cái đầu tỉ lệ đẹp
+            if (b.r > stackTarget.r * 0.88) b.r = stackTarget.r * 0.82;
+            b.y = stackTarget.y - stackTarget.r * 0.72 - b.r * 0.72;
+          }
+          snowballs.push(b);
+          spawnPuff(b.x, b.y + b.r * 0.5, 0);
+        } else {
+          // Đặt xuống mặt đất tuyết
+          b.tier = 1;
+          b.y = groundY(b.x) - b.r * 0.68;
+          snowballs.push(b);
+          // Giữ tối đa 18 quả để canvas luôn mượt
+          while (snowballs.length > 18) snowballs.shift();
+        }
+      }
+
+      function handleMove(clientX, clientY) {
+        if (!isDarkMode()) return;
+        if (pointer.lastX < -100) {
+          pointer.lastX = clientX;
+          pointer.lastY = clientY;
+        }
+        const dx = clientX - pointer.lastX;
+        const dy = clientY - pointer.lastY;
+        pointer.speed = Math.hypot(dx, dy);
+        pointer.x = clientX;
+        pointer.y = clientY;
+        pointer.lastX = clientX;
+        pointer.lastY = clientY;
+        pointer.moving = true;
+
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          pointer.moving = false;
+          if (activeBall) dropActiveBall();
+        }, 260);
+
+        const gY = groundY(clientX);
+        const nearSnow = clientY > gY - 58 && clientY <= H;
+
+        if (nearSnow && pointer.speed > 1.5) {
+          // Gạt tuyết tại vị trí con trỏ
+          const ci = Math.round(clientX / CELL);
+          let scooped = 0;
+          for (let o = -5; o <= 5; o++) {
+            const idx = ci + o;
+            if (idx >= 0 && idx < cols) {
+              const take = Math.min(snowDepth[idx] - 3, 2.4 * (1 - Math.abs(o) / 6));
+              if (take > 0) {
+                snowDepth[idx] -= take;
+                scooped += take;
+              }
+            }
+          }
+
+          if (scooped > 0.25) {
+            spawnPuff(clientX, gY - 4, dx);
+            if (!activeBall) {
+              activeBall = {
+                x: clientX,
+                y: gY - 10,
+                r: 9,
+                angle: 0,
+                tier: 1
+              };
+            }
+          }
+        }
+
+        if (activeBall) {
+          activeBall.x = Math.max(24, Math.min(W - 24, clientX));
+          const targetY = Math.min(clientY, groundY(activeBall.x) - activeBall.r * 0.65);
+          activeBall.y += (targetY - activeBall.y) * 0.45;
+          activeBall.angle += dx * 0.06;
+          if (nearSnow && activeBall.r < 34) {
+            activeBall.r = Math.min(34, activeBall.r + Math.abs(dx) * 0.045);
+          }
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('pointerup', () => { if (activeBall) dropActiveBall(); }, { passive: true });
+      window.addEventListener('pointercancel', () => { if (activeBall) dropActiveBall(); }, { passive: true });
+      window.addEventListener('resize', resize);
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          snowballs.length = 0;
+          activeBall = null;
+          seedSnowFloor();
+        });
+      }
+
+      function drawSnowball(b) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        // Bóng đổ mềm dưới quả cầu
+        ctx.fillStyle = 'rgba(0, 10, 30, 0.26)';
+        ctx.beginPath();
+        ctx.ellipse(0, b.r * 0.78, b.r * 0.82, b.r * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Quả cầu tuyết có highlight 3D
+        const grad = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.1, 0, 0, b.r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.68, '#e8f1fb');
+        grad.addColorStop(1, '#bdd2ea');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vết cuộn nhẹ
+        if (b === activeBall) {
+          ctx.rotate(b.angle);
+          ctx.strokeStyle = 'rgba(170, 200, 232, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 0.58, 0.4, 2.2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawSnowmanAccessories(topBall) {
+        const r = topBall.r;
+        const x = topBall.x;
+        const y = topBall.y;
+
+        // Xác định người tuyết đã đủ 2 tầng hay 3 tầng
+        const hasMiddle = topBall.parent;
+
+        // Khăn quàng đỏ ở cổ
+        if (hasMiddle) {
+          ctx.save();
+          ctx.fillStyle = '#d9383a';
+          ctx.beginPath();
+          ctx.roundRect(x - r * 0.82, y + r * 0.62, r * 1.64, Math.max(6, r * 0.36), 4);
+          ctx.fill();
+          // Đuôi khăn
+          ctx.beginPath();
+          ctx.roundRect(x + r * 0.25, y + r * 0.82, Math.max(5, r * 0.32), r * 0.95, 3);
+          ctx.fill();
+          ctx.restore();
+
+          // Cúc áo trên thân dưới
+          ctx.fillStyle = '#232833';
+          const btnY = topBall.parent.y;
+          ctx.beginPath();
+          ctx.arc(topBall.parent.x, btnY - 4, 2.2, 0, Math.PI * 2);
+          ctx.arc(topBall.parent.x, btnY + 5, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mắt than
+        ctx.fillStyle = '#1b2029';
+        ctx.beginPath();
+        ctx.arc(x - r * 0.32, y - r * 0.14, Math.max(1.8, r * 0.12), 0, Math.PI * 2);
+        ctx.arc(x + r * 0.32, y - r * 0.14, Math.max(1.8, r * 0.12), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mũi cà rốt
+        ctx.fillStyle = '#f28b29';
+        ctx.beginPath();
+        ctx.moveTo(x, y - r * 0.02);
+        ctx.lineTo(x + r * 0.72, y + r * 0.12);
+        ctx.lineTo(x, y + r * 0.22);
+        ctx.closePath();
+        ctx.fill();
+
+        // Miệng cười chấm than
+        ctx.fillStyle = '#1b2029';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath();
+          ctx.arc(x + i * r * 0.14, y + r * 0.38 - Math.abs(i) * r * 0.04, Math.max(1.1, r * 0.06), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mũ chóp đen cho người tuyết 3 tầng
+        if (topBall.tier >= 3) {
+          ctx.fillStyle = '#1d222e';
+          ctx.fillRect(x - r * 0.85, y - r * 0.92, r * 1.7, Math.max(4, r * 0.22));
+          ctx.fillRect(x - r * 0.56, y - r * 1.72, r * 1.12, r * 0.85);
+          ctx.fillStyle = '#d9383a';
+          ctx.fillRect(x - r * 0.56, y - r * 1.08, r * 1.12, Math.max(3, r * 0.18));
+        }
+      }
+
+      function render() {
+        requestAnimationFrame(render);
+        if (!isDarkMode()) return;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Vẽ lớp tuyết rơi
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.swayPhase += f.swaySpeed;
+          f.x += f.vx + Math.sin(f.swayPhase) * 0.35;
+          f.y += f.vy;
+
+          if (f.x < -10) f.x = W + 10;
+          if (f.x > W + 10) f.x = -10;
+
+          if (f.y >= groundY(f.x)) {
+            addSnowAt(f.x, f.r * 0.16);
+            flakes[i] = createFlake(-10);
+            continue;
+          }
+
+          ctx.globalAlpha = f.alpha;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        smoothSnow();
+
+        // 2. Vẽ lớp tuyết đọng phía dưới
+        const floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
+        floorGrad.addColorStop(0, '#f5f9ff');
+        floorGrad.addColorStop(1, '#cfe0f2');
+        ctx.fillStyle = floorGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let i = 0; i < cols; i++) {
+          ctx.lineTo(i * CELL, H - snowDepth[i]);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3. Vẽ các quả cầu tuyết & phụ kiện người tuyết
+        const sorted = snowballs.slice().sort((a, b) => a.tier - b.tier);
+        const parents = new Set(sorted.map((s) => s.parent).filter(Boolean));
+        for (const b of sorted) {
+          drawSnowball(b);
+          if (b.tier >= 2 && !parents.has(b)) {
+            drawSnowmanAccessories(b);
+          }
+        }
+
+        if (activeBall) {
+          drawSnowball(activeBall);
+        }
+
+        // 4. Vẽ bụi tuyết bay khi gạt
+        for (let i = puffs.length - 1; i >= 0; i--) {
+          const p = puffs[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.life -= 0.04;
+          if (p.life <= 0) {
+            puffs.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.life * 0.85;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      resize();
+      render();
+    })();
+
+    // ---------- Hiệu ứng sống động nhẹ cho thanh CPU ----------
     const cpuVal = document.getElementById('cpuVal');
     const cpuBar = document.getElementById('cpuBar');
     if (cpuVal && cpuBar) {
@@ -1781,7 +1906,9 @@ open /Applications/OneDash.app</pre>
         install_step3: 'Open <strong>System Settings → Privacy &amp; Security</strong> and allow <strong>Accessibility</strong> (for Clean Mode &amp; Window Management) and <strong>Camera</strong> (for Quick Mirror).',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
         footer_issue: 'Report an Issue',
-        footer_coffee: 'Buy me a coffee'
+        footer_coffee: 'Buy me a coffee',
+        snow_hint: 'Sweep bottom snow to roll & stack a snowman',
+        snow_reset: 'Reset'
       },
       vi: {
         page_title: 'OneDash — Tiện ích Menu Bar cho macOS',
@@ -1837,7 +1964,9 @@ open /Applications/OneDash.app</pre>
         install_step3: 'Vào <strong>Cài đặt hệ thống (System Settings) → Quyền riêng tư &amp; Bảo mật</strong>, bật quyền <strong>Trợ năng (Accessibility)</strong> cho Clean Mode / Quản lý cửa sổ và quyền <strong>Camera</strong> cho Quick Mirror.',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
         footer_issue: 'Báo lỗi',
-        footer_coffee: 'Mua cho tôi một ly cà phê'
+        footer_coffee: 'Mua cho tôi một ly cà phê',
+        snow_hint: 'Gạt tuyết dưới đáy để cuộn & xếp người tuyết',
+        snow_reset: 'Làm mới'
       },
       ru: {
         page_title: 'OneDash — Утилита для строки меню macOS',
@@ -1893,7 +2022,9 @@ open /Applications/OneDash.app</pre>
         install_step3: 'Откройте <strong>Системные настройки → Конфиденциальность и безопасность</strong> и разрешите <strong>Универсальный доступ</strong> (для режима чистки и окон) и <strong>Камеру</strong> (для быстрого зеркала).',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
         footer_issue: 'Сообщить об ошибке',
-        footer_coffee: 'Угостить кофе'
+        footer_coffee: 'Угостить кофе',
+        snow_hint: 'Проведите по снегу внизу, чтобы слепить снеговика',
+        snow_reset: 'Сброс'
       }
     };
 
@@ -1905,6 +2036,9 @@ open /Applications/OneDash.app</pre>
     const langCurrentFlag = document.getElementById('langCurrentFlag');
     const langCurrentCode = document.getElementById('langCurrentCode');
     const langOptions = document.querySelectorAll('.lang-option');
+
+    const snowHint = document.getElementById('snowHint');
+    const snowResetBtn = document.getElementById('snowResetBtn');
 
     const mirrorBtn = document.getElementById('mirrorBtn');
     const mirrorSub = document.getElementById('mirrorSub');
@@ -1934,6 +2068,8 @@ open /Applications/OneDash.app</pre>
       });
 
       mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
+      if (snowHint && dict.snow_hint) snowHint.textContent = dict.snow_hint;
+      if (snowResetBtn && dict.snow_reset) snowResetBtn.textContent = dict.snow_reset;
 
       langOptions.forEach((opt) => {
         const isActive = opt.dataset.lang === lang;
