@@ -75,7 +75,7 @@
 
     a { color: inherit; }
 
-    /* Khung bọc logo chuẩn vuông, không méo */
+    /* Khung bọc logo chuẩn vuông, không bị bóp bởi padding % */
     .logo-box {
       display: inline-flex;
       align-items: center;
@@ -85,7 +85,7 @@
       border-radius: 22%;
       overflow: hidden;
       flex-shrink: 0;
-      padding: 7%;
+      padding: 0;
       box-shadow: 0 2px 6px rgba(43, 33, 26, 0.08);
     }
 
@@ -678,15 +678,12 @@
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN THEO HÌNH PERFORMANCE.PNG -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Clip vòng cung đồng hồ phía trên (tâm 256,256; R_out=240; R_in=148; cắt đáy y=212) -->
       <clipPath id="gauge-band-clip">
         <path d="M 20.07 212 A 240 240 0 0 1 491.93 212 L 397.31 212 A 148 148 0 0 0 114.69 212 Z" />
       </clipPath>
 
-      <!-- 1 răng chuẩn (hướng thẳng xuống, tâm tại 0,0) -->
       <path id="gear-tooth-unit" d="M -47 178 L -34 242 L 34 242 L 47 178 Z" />
 
-      <!-- Khối bánh răng 8 răng nửa dưới (góc -90, -45, 0, 45, 90 độ) -->
       <g id="gear-solid">
         <g transform="translate(256 256)">
           <use href="#gear-tooth-unit" transform="rotate(-90)" />
@@ -698,41 +695,31 @@
         </g>
       </g>
 
-      <!-- Mask cắt ngang y>=236 và khoét lỗ tròn giữa r=138 -->
       <mask id="gear-cut-mask">
         <rect x="0" y="236" width="512" height="276" fill="#ffffff" />
         <circle cx="256" cy="256" r="138" fill="#000000" />
       </mask>
 
-      <!-- Mask silhouette bánh răng để tạo bóng cạnh trái sắc nét -->
       <mask id="gear-silhouette-mask">
         <use href="#gear-solid" fill="#ffffff" mask="url(#gear-cut-mask)" />
       </mask>
 
-      <!-- Clip bán nguyệt xanh bên trong -->
       <clipPath id="semi-clip">
         <path d="M 174 268 A 82 82 0 0 0 338 268 Z" />
       </clipPath>
 
-      <!-- Clip trục đỏ giữa -->
       <clipPath id="pivot-clip">
         <circle cx="256" cy="268" r="24" />
       </clipPath>
 
-      <!-- Logo OneDash hoàn chỉnh -->
       <g id="onedash-logo">
         <!-- 1. VÒNG CUNG ĐỒNG HỒ 3 MÀU -->
         <g clip-path="url(#gauge-band-clip)">
-          <!-- Đỏ (-90° tới -30°) -->
           <path d="M 256 256 L 0 256 L 0 -4 L 106 -4 Z" fill="#ff3434" />
-          <!-- Xanh dương (-30° tới +30°) -->
           <path d="M 256 256 L 106 -4 L 406 -4 Z" fill="#4cb0ff" />
-          <!-- Xanh lá (+30° tới +90°) -->
           <path d="M 256 256 L 406 -4 L 512 -4 L 512 256 Z" fill="#22c922" />
-          <!-- Chân đế xanh xám đậm ở 2 đầu -->
           <rect x="0" y="186" width="512" height="26" fill="#535d8a" />
 
-          <!-- 7 vạch chia đối xứng -->
           <g transform="translate(256 256)" stroke-width="11" stroke-linecap="round">
             <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-62)" />
             <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-46)" />
@@ -744,7 +731,7 @@
           </g>
         </g>
 
-        <!-- 2. BÁNH RĂNG VÀNG NỬA DƯỚI (CÓ ĐỔ BÓNG CẠNH TRÁI) -->
+        <!-- 2. BÁNH RĂNG VÀNG NỬA DƯỚI -->
         <g mask="url(#gear-silhouette-mask)">
           <rect x="0" y="236" width="512" height="276" fill="#efa908" />
           <g transform="translate(15 -3)">
@@ -777,7 +764,7 @@
     <nav class="nav">
       <a class="brand" href="https://nguyenthanhdat2004.github.io/OneDash/">
         <span class="logo-box" aria-label="OneDash Logo">
-          <svg viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="-40 -40 592 592" preserveAspectRatio="xMidYMid meet">
             <use href="#onedash-logo"></use>
           </svg>
         </span>
@@ -795,7 +782,6 @@
 
         <!-- Nút chuyển ngôn ngữ: Anh / Việt / Nga -->
         <div class="lang-switch" role="group" aria-label="Language switcher">
-          <!-- English (UK Flag) -->
           <button class="lang-btn active" type="button" data-lang="en" title="English" aria-label="English">
             <svg viewBox="0 0 60 40" aria-hidden="true">
               <rect width="60" height="40" fill="#012169"/>
@@ -806,7 +792,6 @@
             </svg>
           </button>
 
-          <!-- Vietnamese (Vietnam Flag) -->
           <button class="lang-btn" type="button" data-lang="vi" title="Tiếng Việt" aria-label="Tiếng Việt">
             <svg viewBox="0 0 60 40" aria-hidden="true">
               <rect width="60" height="40" fill="#da251d"/>
@@ -814,7 +799,6 @@
             </svg>
           </button>
 
-          <!-- Russian (Russia Flag) -->
           <button class="lang-btn" type="button" data-lang="ru" title="Русский" aria-label="Русский">
             <svg viewBox="0 0 60 40" aria-hidden="true">
               <rect width="60" height="13.34" y="0" fill="#ffffff"/>
@@ -839,7 +823,7 @@
 
         <div class="hero-logo-row">
           <span class="logo-box" aria-label="OneDash App Icon">
-            <svg viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox="-40 -40 592 592" preserveAspectRatio="xMidYMid meet">
               <use href="#onedash-logo"></use>
             </svg>
           </span>
@@ -870,7 +854,7 @@
         <div class="panel-head">
           <div class="panel-app">
             <span class="logo-box" aria-hidden="true">
-              <svg viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet">
+              <svg viewBox="-40 -40 592 592" preserveAspectRatio="xMidYMid meet">
                 <use href="#onedash-logo"></use>
               </svg>
             </span>
