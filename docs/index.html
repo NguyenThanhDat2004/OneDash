@@ -49,6 +49,7 @@
       /* Bảng màu sáng (nâu xám tro dịu mắt) */
       --bg: #ece6df;
       --surface: #faf7f2;
+      --surface-glass: rgba(250, 247, 242, 0.82);
       --surface-soft: #f3ede5;
       --border: #d8cdc0;
       --border-strong: #bfae9c;
@@ -67,6 +68,11 @@
       --bar-ram: #6c7d62;
       --bar-disk: #b9854f;
 
+      /* Ambient light glow */
+      --card-shadow: 0 4px 14px rgba(43, 33, 26, 0.06);
+      --card-shadow-hover: 0 14px 30px rgba(43, 33, 26, 0.12);
+      --panel-shadow: 0 14px 38px rgba(43, 33, 26, 0.12);
+
       /* Biến UX/UI dùng cho nút toggle #447 */
       --ux-accent: #6a57f2;
       --ux-ease: cubic-bezier(.2,.8,.2,1);
@@ -75,24 +81,29 @@
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0f0e13;
-      --surface: #18171e;
-      --surface-soft: #211f28;
+      --bg: #0c0d14;
+      --surface: #151621;
+      --surface-glass: rgba(21, 22, 33, 0.78);
+      --surface-soft: #1e202e;
       --border: rgba(244, 240, 232, 0.1);
-      --border-strong: rgba(244, 240, 232, 0.2);
+      --border-strong: rgba(244, 240, 232, 0.22);
       --text: #f4f0e8;
-      --muted: rgba(244, 240, 232, 0.65);
-      --howto-text: rgba(244, 240, 232, 0.8);
+      --muted: rgba(244, 240, 232, 0.66);
+      --howto-text: rgba(244, 240, 232, 0.82);
       --code-text: #e2c7a8;
       --pre-text: #e8dfd2;
       --accent: #c8a27a;
-      --accent-hover: #d8b58f;
+      --accent-hover: #dbb995;
       --accent-soft: rgba(200, 162, 122, 0.16);
       --track: rgba(244, 240, 232, 0.14);
 
       --bar-cpu: #c8a27a;
       --bar-ram: #88b378;
       --bar-disk: #e09f5a;
+
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(200, 162, 122, 0.24);
+      --panel-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(120, 140, 255, 0.08);
       --ux-accent: #b7a4ff;
     }
 
@@ -108,13 +119,112 @@
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       font-size: 16px;
-      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+      transition: background 0.45s ease, color 0.35s ease;
     }
 
+    /* ---------- View Transition Ripple khi bấm Dark Mode ---------- */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    /* ---------- Ambient Background (tự đổi theo Light / Dark Mode) ---------- */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Quầng sáng ban ngày (Light Mode) */
+    .ambient-sun {
+      position: absolute;
+      width: 680px;
+      height: 680px;
+      top: -280px;
+      right: -180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 178, 0.55) 0%, rgba(255, 224, 178, 0.14) 45%, transparent 72%);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.65s ease, transform 0.8s var(--ux-ease);
+      animation: sunFloat 12s ease-in-out infinite alternate;
+    }
+
+    :root[data-theme="dark"] .ambient-sun {
+      opacity: 0;
+      transform: scale(0.7) translateY(-40px);
+    }
+
+    @keyframes sunFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-24px, 18px) scale(1.06); }
+    }
+
+    /* Cực quang ban đêm (Dark Mode) */
+    .ambient-aurora {
+      position: absolute;
+      inset: -15%;
+      opacity: 0;
+      transition: opacity 0.75s ease;
+      background:
+        radial-gradient(ellipse 46% 36% at 18% 14%, rgba(106, 87, 242, 0.22), transparent 65%),
+        radial-gradient(ellipse 42% 32% at 84% 22%, rgba(61, 139, 255, 0.18), transparent 65%),
+        radial-gradient(ellipse 40% 28% at 52% 88%, rgba(200, 162, 122, 0.12), transparent 65%);
+      filter: blur(28px);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+
+    :root[data-theme="dark"] .ambient-aurora {
+      opacity: 1;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
+    }
+
+    /* Lớp sao lấp lánh (chỉ hiện trong Dark Mode) */
+    .ambient-stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    :root[data-theme="dark"] .ambient-stars {
+      opacity: 1;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+      animation: starTwinkle var(--dur, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    /* ---------- Layout ---------- */
     .container {
-      max-width: 960px;
+      width: 100%;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 0 20px 64px;
+      padding: 0 24px 72px;
+      position: relative;
     }
 
     a { color: inherit; }
@@ -130,6 +240,11 @@
       flex-shrink: 0;
       padding: 0;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.35s var(--ux-spring), box-shadow 0.3s ease;
+    }
+
+    .logo-box:hover {
+      transform: scale(1.05) rotate(-2deg);
     }
 
     .logo-box svg {
@@ -138,19 +253,22 @@
       display: block;
     }
 
-    /* ---------- Header ---------- */
+    /* ---------- Header (Sticky glass) ---------- */
     header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      position: relative;
-      z-index: 30;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .nav {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -164,6 +282,7 @@
       font-weight: 700;
       font-size: 1rem;
       text-decoration: none;
+      flex-shrink: 0;
     }
 
     .brand .logo-box {
@@ -171,35 +290,46 @@
       height: 34px;
     }
 
-    .nav-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-    }
-
     .nav-links {
       display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
       align-items: center;
+      gap: 20px;
     }
 
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
       font-size: 0.92rem;
+      font-weight: 500;
+      white-space: nowrap;
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width 0.22s var(--ux-ease);
     }
 
     .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
 
     .nav-controls {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
-    /* ---------- Nút Dark Mode #447 (thu gọn vừa thanh header) ---------- */
+    /* ---------- Nút Dark Mode #447 ---------- */
     .u447-wrap {
       position: relative;
       width: 64px;
@@ -282,15 +412,8 @@
     .u447-b[aria-checked="true"] .u447-cl { transform: translateY(56px); transition-delay: 0s; }
     .u447-b[aria-checked="true"] .u447-sr { opacity: 1; transform: none; transition-delay: .15s; }
 
-    @media (prefers-reduced-motion: reduce) {
-      .u447, .u447 * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-    }
-
     /* ---------- Language Dropdown ---------- */
-    .lang-dropdown {
-      position: relative;
-      flex-shrink: 0;
-    }
+    .lang-dropdown { position: relative; flex-shrink: 0; }
 
     .lang-trigger {
       display: inline-flex;
@@ -318,26 +441,34 @@
       box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2);
     }
 
-    .lang-caret { color: var(--muted); transition: transform 0.15s ease; }
+    .lang-caret { color: var(--muted); transition: transform 0.2s var(--ux-ease); }
     .lang-dropdown.open .lang-caret { transform: rotate(180deg); }
 
     .lang-menu {
-      display: none;
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
       min-width: 152px;
+      display: flex;
       flex-direction: column;
       gap: 2px;
       padding: 5px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-      z-index: 50;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.22s var(--ux-ease);
     }
 
-    .lang-dropdown.open .lang-menu { display: flex; }
+    .lang-dropdown.open .lang-menu {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
 
     .lang-option {
       display: flex;
@@ -362,13 +493,26 @@
     .lang-check { font-size: 0.82rem; color: var(--accent); opacity: 0; }
     .lang-option.active .lang-check { opacity: 1; }
 
+    /* ---------- Scroll & Entrance Reveal ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ux-ease), transform 0.65s var(--ux-ease);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     /* ---------- Hero ---------- */
     .hero {
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
-      gap: 44px;
-      align-items: start;
-      padding: 56px 0;
+      gap: 48px;
+      align-items: center;
+      padding: 58px 0 64px;
     }
 
     .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
@@ -383,39 +527,52 @@
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
+    .pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
     .hero-logo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-    .hero-logo-row .logo-box { width: 72px; height: 72px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
+    .hero-logo-row .logo-box { width: 72px; height: 72px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16); }
     .hero-logo-caption { font-size: 0.84rem; color: var(--muted); }
 
     h1 {
-      font-size: clamp(1.9rem, 4vw, 2.55rem);
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      line-height: 1.18;
+      font-size: clamp(1.85rem, 4.2vw, 2.7rem);
+      font-weight: 760;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       margin-bottom: 16px;
     }
 
-    .subtitle { font-size: 1.02rem; color: var(--muted); margin-bottom: 28px; max-width: 500px; }
+    .subtitle { font-size: clamp(0.95rem, 1.8vw, 1.04rem); color: var(--muted); margin-bottom: 28px; max-width: 520px; }
 
-    .cta-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .cta-group { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 11px 20px;
-      border-radius: 8px;
+      padding: 12px 22px;
+      border-radius: 9px;
       font-size: 0.94rem;
       font-weight: 600;
       text-decoration: none;
       border: 1px solid transparent;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ux-spring), box-shadow 0.2s ease;
     }
 
-    .btn-primary { background: var(--accent); color: #fff; }
-    :root[data-theme="dark"] .btn-primary { color: #16120e; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(107, 79, 58, 0.22);
+    }
+    :root[data-theme="dark"] .btn-primary {
+      color: #16120e;
+      box-shadow: 0 6px 20px rgba(200, 162, 122, 0.22);
+    }
     .btn-primary:hover { background: var(--accent-hover); }
 
     .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
@@ -425,12 +582,26 @@
 
     /* ---------- Panel Mockup ---------- */
     .panel {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-      transition: background 0.35s ease, border-color 0.35s ease;
+      box-shadow: var(--panel-shadow);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.45s ease, transform 0.4s var(--ux-ease);
+      animation: panelFloat 6s ease-in-out infinite;
+    }
+
+    .panel:hover {
+      animation-play-state: paused;
+      transform: translateY(-4px);
+    }
+
+    @keyframes panelFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
 
     .panel-head {
@@ -462,19 +633,34 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
-      transition: background 0.35s ease, border-color 0.35s ease;
+      transition: background 0.35s ease, border-color 0.25s ease;
     }
 
     .panel-card:last-child { margin-bottom: 0; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .card-title { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; }
-    .card-meta { font-size: 0.72rem; color: var(--muted); }
+    .card-meta { font-size: 0.72rem; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c956;
+      box-shadow: 0 0 0 0 rgba(34, 201, 86, 0.7);
+      animation: pulseLive 2s infinite;
+    }
+
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 rgba(34, 201, 86, 0.65); }
+      70% { box-shadow: 0 0 0 6px rgba(34, 201, 86, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 201, 86, 0); }
+    }
 
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .stat-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
     .stat-val { font-size: 1rem; font-weight: 750; margin: 2px 0 6px; }
     .bar { height: 5px; background: var(--track); border-radius: 99px; overflow: hidden; }
-    .bar > span { display: block; height: 100%; border-radius: 99px; }
+    .bar > span { display: block; height: 100%; border-radius: 99px; transition: width 0.8s var(--ux-ease); }
 
     .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .row-left { display: flex; align-items: center; gap: 11px; }
@@ -506,10 +692,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.2s var(--ux-spring);
     }
 
-    .play-btn:hover { background: var(--accent-soft); }
+    .play-btn:hover { background: var(--accent-soft); transform: scale(1.08); }
 
     .toggle {
       width: 36px;
@@ -522,7 +708,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      transition: background 0.15s;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .toggle.off { background: var(--track); border-color: var(--border-strong); justify-content: flex-start; }
@@ -544,10 +730,10 @@
       font-size: 0.7rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.18s var(--ux-spring);
     }
 
-    .win-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .win-btn:hover { border-color: var(--border-strong); color: var(--text); transform: translateY(-1px); }
     .win-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     .badge {
@@ -569,10 +755,16 @@
     .chevron { color: var(--muted); font-size: 0.9rem; }
 
     /* ---------- Sections ---------- */
-    section { scroll-margin-top: 24px; }
-    h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 18px; }
-    .features { padding: 8px 0 56px; }
-    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    section { scroll-margin-top: 76px; }
+    h2 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 720; letter-spacing: -0.015em; margin-bottom: 20px; }
+    .features { padding: 8px 0 60px; }
+
+    /* Desktop: 3 cột */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
 
     .feature-card {
       display: flex;
@@ -580,12 +772,18 @@
       gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px;
-      transition: border-color 0.15s ease, background 0.35s ease;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.28s var(--ux-ease), border-color 0.22s ease, box-shadow 0.28s ease, background 0.35s ease;
     }
 
-    .feature-card:hover { border-color: var(--border-strong); }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      box-shadow: var(--card-shadow-hover);
+    }
+
     .feature-card h3 { font-size: 0.99rem; font-weight: 680; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .feature-card p { font-size: 0.9rem; color: var(--muted); }
     .feature-card .how-to {
@@ -610,25 +808,27 @@
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85em;
+      font-size: 0.84em;
       background: var(--accent-soft);
-      padding: 2px 5px;
-      border-radius: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
       color: var(--code-text);
+      word-break: break-word;
     }
 
     /* ---------- Install & Quick Start ---------- */
     .install {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: 14px;
+      padding: 26px;
       margin-bottom: 56px;
-      transition: background 0.35s ease, border-color 0.35s ease;
+      box-shadow: var(--card-shadow);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
-    .guide-steps { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
-    .guide-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; color: var(--muted); }
+    .guide-steps { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+    .guide-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.93rem; color: var(--muted); }
 
     .step-num {
       width: 24px;
@@ -649,13 +849,14 @@
     pre {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 14px 16px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--pre-text);
       line-height: 1.55;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* ---------- Footer ---------- */
@@ -674,20 +875,84 @@
     footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
     footer a:hover { color: var(--text); }
 
-    @media (max-width: 820px) {
-      .hero { grid-template-columns: 1fr; gap: 32px; padding: 36px 0 44px; }
-      .nav { flex-wrap: wrap; }
-      .nav-right { gap: 14px; }
-      .nav-links { gap: 14px; }
+    /* ---------- Responsive: Tablet (641px - 1024px) ---------- */
+    @media (max-width: 1024px) {
+      .container, .nav { max-width: 860px; padding-left: 20px; padding-right: 20px; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 40px 0 48px;
+      }
+      .subtitle { max-width: 620px; }
+      .panel { max-width: 460px; }
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
     }
 
-    @media (max-width: 480px) {
-      .cta-group .btn { flex: 1 1 100%; }
+    /* ---------- Responsive: Mobile (<= 640px) ---------- */
+    @media (max-width: 640px) {
+      .container { padding: 0 16px 48px; }
+      .nav {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+      .brand { order: 1; }
+      .nav-controls { order: 2; margin-left: auto; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 16px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a { font-size: 0.86rem; }
+
+      .hero { padding: 28px 0 36px; gap: 28px; }
+      .hero-logo-row .logo-box { width: 58px; height: 58px; }
+      .cta-group { flex-direction: column; }
+      .cta-group .btn { width: 100%; }
+
+      .panel { padding: 14px; border-radius: 15px; }
+      .stats { gap: 8px; }
+      .stat-val { font-size: 0.92rem; }
       .win-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .features { padding: 4px 0 40px; }
+      .features-grid { grid-template-columns: 1fr; gap: 12px; }
+      .feature-card { padding: 16px; }
+
+      .install { padding: 18px 16px; margin-bottom: 40px; }
+      pre { font-size: 0.78rem; padding: 12px; }
+
+      footer { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1 !important; transform: none !important; }
     }
   </style>
 </head>
 <body>
+
+  <!-- Nền hiệu ứng tự bật tắt theo Light / Dark Mode -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-sun"></div>
+    <div class="ambient-aurora"></div>
+    <div class="ambient-stars" id="ambientStars"></div>
+  </div>
 
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -768,101 +1033,99 @@
         <span>OneDash</span>
       </a>
 
-      <div class="nav-right">
-        <div class="nav-links">
-          <a href="#features" data-i18n="nav_features">Features</a>
-          <a href="#preview" data-i18n="nav_preview">Preview</a>
-          <a href="#install" data-i18n="nav_install">Guide</a>
-          <a href="https://github.com/NguyenThanhDat2004/OneDash">GitHub</a>
-          <a href="https://ko-fi.com/A0A72B59US" data-i18n="nav_support">Support</a>
+      <div class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#preview" data-i18n="nav_preview">Preview</a>
+        <a href="#install" data-i18n="nav_install">Guide</a>
+        <a href="https://github.com/NguyenThanhDat2004/OneDash">GitHub</a>
+        <a href="https://ko-fi.com/A0A72B59US" data-i18n="nav_support">Support</a>
+      </div>
+
+      <div class="nav-controls">
+        <!-- Nút Bật/Tắt Dark Mode (Lucian UX/UI #447) -->
+        <div class="u447-wrap" title="Toggle Dark Mode">
+          <div class="u447">
+            <button type="button" class="u447-b" id="themeToggle" role="switch" aria-checked="false" aria-label="Dark mode">
+              <span class="u447-sky"></span>
+              <span class="u447-ngt"></span>
+              <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true">
+                <path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/>
+                <path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/>
+                <path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/>
+                <path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/>
+                <circle cx="7" cy="31" r="1.3"/>
+                <circle cx="50" cy="42" r="1.1"/>
+                <circle cx="68" cy="10" r="1.3"/>
+                <circle cx="36" cy="51" r="1"/>
+                <circle cx="76" cy="38" r="1"/>
+              </svg>
+              <span class="u447-halo"><i></i><i></i><i></i></span>
+              <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true">
+                <g fill="#CFE7FF">
+                  <circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/>
+                </g>
+                <g fill="#FFFFFF">
+                  <circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/>
+                </g>
+              </svg>
+              <span class="u447-th">
+                <svg viewBox="0 0 62 62" aria-hidden="true">
+                  <circle cx="22" cy="24" r="6.5"/>
+                  <circle cx="40" cy="38" r="8"/>
+                  <circle cx="39" cy="18" r="3.6"/>
+                </svg>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div class="nav-controls">
-          <!-- Nút Bật/Tắt Dark Mode (Lucian UX/UI #447) -->
-          <div class="u447-wrap" title="Toggle Dark Mode">
-            <div class="u447">
-              <button type="button" class="u447-b" id="themeToggle" role="switch" aria-checked="false" aria-label="Dark mode">
-                <span class="u447-sky"></span>
-                <span class="u447-ngt"></span>
-                <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true">
-                  <path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/>
-                  <path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/>
-                  <path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/>
-                  <path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/>
-                  <circle cx="7" cy="31" r="1.3"/>
-                  <circle cx="50" cy="42" r="1.1"/>
-                  <circle cx="68" cy="10" r="1.3"/>
-                  <circle cx="36" cy="51" r="1"/>
-                  <circle cx="76" cy="38" r="1"/>
-                </svg>
-                <span class="u447-halo"><i></i><i></i><i></i></span>
-                <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true">
-                  <g fill="#CFE7FF">
-                    <circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/>
-                  </g>
-                  <g fill="#FFFFFF">
-                    <circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/>
-                  </g>
-                </svg>
-                <span class="u447-th">
-                  <svg viewBox="0 0 62 62" aria-hidden="true">
-                    <circle cx="22" cy="24" r="6.5"/>
-                    <circle cx="40" cy="38" r="8"/>
-                    <circle cx="39" cy="18" r="3.6"/>
-                  </svg>
-                </span>
-              </button>
-            </div>
-          </div>
+        <!-- Dropdown chuyển ngôn ngữ: Anh / Việt / Nga -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language switcher">
+            <span class="lang-flag" id="langCurrentFlag"></span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
 
-          <!-- Dropdown chuyển ngôn ngữ: Anh / Việt / Nga -->
-          <div class="lang-dropdown" id="langDropdown">
-            <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language switcher">
-              <span class="lang-flag" id="langCurrentFlag"></span>
-              <span class="lang-code" id="langCurrentCode">EN</span>
-              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
+          <div class="lang-menu" id="langMenu" role="listbox" aria-label="Select language">
+            <button class="lang-option active" type="button" role="option" aria-selected="true" data-lang="en" data-code="EN">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="40" fill="#012169"/>
+                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
+                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+                  <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
+                  <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+                </svg>
+              </span>
+              <span class="lang-name">English</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
             </button>
 
-            <div class="lang-menu" id="langMenu" role="listbox" aria-label="Select language">
-              <button class="lang-option active" type="button" role="option" aria-selected="true" data-lang="en" data-code="EN">
-                <span class="lang-flag">
-                  <svg viewBox="0 0 60 40" aria-hidden="true">
-                    <rect width="60" height="40" fill="#012169"/>
-                    <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
-                    <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
-                    <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
-                    <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
-                  </svg>
-                </span>
-                <span class="lang-name">English</span>
-                <span class="lang-check" aria-hidden="true">✓</span>
-              </button>
+            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="vi" data-code="VI">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="40" fill="#da251d"/>
+                  <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
+                </svg>
+              </span>
+              <span class="lang-name">Tiếng Việt</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
 
-              <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="vi" data-code="VI">
-                <span class="lang-flag">
-                  <svg viewBox="0 0 60 40" aria-hidden="true">
-                    <rect width="60" height="40" fill="#da251d"/>
-                    <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
-                  </svg>
-                </span>
-                <span class="lang-name">Tiếng Việt</span>
-                <span class="lang-check" aria-hidden="true">✓</span>
-              </button>
-
-              <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="ru" data-code="RU">
-                <span class="lang-flag">
-                  <svg viewBox="0 0 60 40" aria-hidden="true">
-                    <rect width="60" height="13.34" y="0" fill="#ffffff"/>
-                    <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
-                    <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
-                  </svg>
-                </span>
-                <span class="lang-name">Русский</span>
-                <span class="lang-check" aria-hidden="true">✓</span>
-              </button>
-            </div>
+            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="ru" data-code="RU">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="13.34" y="0" fill="#ffffff"/>
+                  <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
+                  <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
+                </svg>
+              </span>
+              <span class="lang-name">Русский</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
           </div>
         </div>
       </div>
@@ -871,7 +1134,7 @@
 
   <div class="container">
     <section class="hero" id="preview">
-      <div>
+      <div class="reveal">
         <div class="pills">
           <span class="pill">v1.1.2</span>
           <span class="pill">macOS 14.0+</span>
@@ -908,185 +1171,187 @@
       </div>
 
       <!-- Mockup tương tác -->
-      <div class="panel" aria-label="OneDash Menu Bar Panel Preview">
-        <div class="panel-head">
-          <div class="panel-app">
-            <span class="logo-box" aria-hidden="true">
-              <svg viewBox="-40 -40 592 592" preserveAspectRatio="xMidYMid meet">
-                <use href="#onedash-logo"></use>
-              </svg>
-            </span>
-            <div>
-              <div class="app-title">OneDash</div>
-              <div class="app-sub" data-i18n="panel_sub">System Tools</div>
-            </div>
-          </div>
-          <span class="version-pill">v1.1.2</span>
-        </div>
-
-        <div class="panel-card">
-          <div class="card-top">
-            <div class="card-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="7" y="7" width="10" height="10" rx="2"/>
-                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
-              </svg>
-              <span data-i18n="panel_monitor">System Monitor</span>
-            </div>
-            <span class="card-meta" data-i18n="panel_live">Live</span>
-          </div>
-
-          <div class="stats">
-            <div>
-              <div class="stat-name">CPU</div>
-              <div class="stat-val" id="cpuVal">18%</div>
-              <div class="bar"><span id="cpuBar" style="width: 18%; background: var(--bar-cpu);"></span></div>
-            </div>
-            <div>
-              <div class="stat-name">RAM</div>
-              <div class="stat-val" id="ramVal">72%</div>
-              <div class="bar"><span id="ramBar" style="width: 72%; background: var(--bar-ram);"></span></div>
-            </div>
-            <div>
-              <div class="stat-name">DISK</div>
-              <div class="stat-val" id="diskVal">62%</div>
-              <div class="bar"><span id="diskBar" style="width: 62%; background: var(--bar-disk);"></span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="row">
-            <div class="row-left">
-              <span class="icon-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M23 7l-7 5 7 5V7z"/>
-                  <rect x="1" y="5" width="15" height="14" rx="2"/>
+      <div class="reveal" style="--reveal-delay: 120ms;">
+        <div class="panel" aria-label="OneDash Menu Bar Panel Preview">
+          <div class="panel-head">
+            <div class="panel-app">
+              <span class="logo-box" aria-hidden="true">
+                <svg viewBox="-40 -40 592 592" preserveAspectRatio="xMidYMid meet">
+                  <use href="#onedash-logo"></use>
                 </svg>
               </span>
               <div>
-                <div class="row-title" data-i18n="panel_mirror">Quick Mirror</div>
-                <div class="row-sub" id="mirrorSub">Click to Start</div>
+                <div class="app-title">OneDash</div>
+                <div class="app-sub" data-i18n="panel_sub">System Tools</div>
               </div>
             </div>
-            <button class="play-btn" id="mirrorBtn" type="button" aria-label="Start camera preview">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="6,4 20,12 6,20"/>
-              </svg>
-            </button>
+            <span class="version-pill">v1.1.2</span>
           </div>
-        </div>
 
-        <div class="panel-card">
-          <div class="row">
-            <div class="row-left">
-              <span class="icon-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="6" width="20" height="12" rx="2"/>
-                  <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+          <div class="panel-card">
+            <div class="card-top">
+              <div class="card-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7" y="7" width="10" height="10" rx="2"/>
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
                 </svg>
-              </span>
+                <span data-i18n="panel_monitor">System Monitor</span>
+              </div>
+              <span class="card-meta"><span class="live-dot" aria-hidden="true"></span><span data-i18n="panel_live">Live</span></span>
+            </div>
+
+            <div class="stats">
               <div>
-                <div class="row-title" data-i18n="panel_clean">Clean Mode</div>
-                <div class="row-sub" data-i18n="panel_clean_sub">Lock keyboard</div>
+                <div class="stat-name">CPU</div>
+                <div class="stat-val" id="cpuVal">18%</div>
+                <div class="bar"><span id="cpuBar" style="width: 18%; background: var(--bar-cpu);"></span></div>
+              </div>
+              <div>
+                <div class="stat-name">RAM</div>
+                <div class="stat-val" id="ramVal">72%</div>
+                <div class="bar"><span id="ramBar" style="width: 72%; background: var(--bar-ram);"></span></div>
+              </div>
+              <div>
+                <div class="stat-name">DISK</div>
+                <div class="stat-val" id="diskVal">62%</div>
+                <div class="bar"><span id="diskBar" style="width: 62%; background: var(--bar-disk);"></span></div>
               </div>
             </div>
-            <div class="toggle" id="cleanToggle" role="switch" aria-checked="true" aria-label="Toggle Clean Mode" tabindex="0"></div>
           </div>
-        </div>
 
-        <div class="panel-card">
-          <div class="card-top" style="margin-bottom: 2px;">
-            <div class="card-title" data-i18n="panel_window">Window Management</div>
-          </div>
-          <div class="win-grid" role="group" aria-label="Window layouts">
-            <button class="win-btn" type="button" data-layout="Left">
-              <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="2" width="20" height="14" rx="2"/>
-                <rect x="4" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
-              </svg>
-              <span data-i18n="win_left">Left</span>
-            </button>
-            <button class="win-btn" type="button" data-layout="Center">
-              <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="2" width="20" height="14" rx="2"/>
-                <rect x="7" y="4" width="10" height="10" fill="currentColor" opacity="0.35"/>
-              </svg>
-              <span data-i18n="win_center">Center</span>
-            </button>
-            <button class="win-btn active" type="button" data-layout="Max">
-              <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="2" width="20" height="14" rx="2"/>
-                <rect x="4" y="4" width="16" height="10" fill="currentColor" opacity="0.35"/>
-              </svg>
-              <span data-i18n="win_max">Max</span>
-            </button>
-            <button class="win-btn" type="button" data-layout="Right">
-              <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="2" width="20" height="14" rx="2"/>
-                <rect x="12" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
-              </svg>
-              <span data-i18n="win_right">Right</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="row">
-            <div class="row-left">
-              <span class="icon-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="8" y="2" width="8" height="4" rx="1"/>
-                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                </svg>
-              </span>
-              <div>
-                <div class="row-title">
-                  <span data-i18n="panel_clip">Clipboard History</span> <span class="badge">12</span>
+          <div class="panel-card">
+            <div class="row">
+              <div class="row-left">
+                <span class="icon-circle" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 7l-7 5 7 5V7z"/>
+                    <rect x="1" y="5" width="15" height="14" rx="2"/>
+                  </svg>
+                </span>
+                <div>
+                  <div class="row-title" data-i18n="panel_mirror">Quick Mirror</div>
+                  <div class="row-sub" id="mirrorSub">Click to Start</div>
                 </div>
-                <div class="row-sub" data-i18n="panel_clip_sub">Recent items &amp; quick popup</div>
               </div>
+              <button class="play-btn" id="mirrorBtn" type="button" aria-label="Start camera preview">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6,4 20,12 6,20"/>
+                </svg>
+              </button>
             </div>
-            <span class="chevron" aria-hidden="true">&rsaquo;</span>
+          </div>
+
+          <div class="panel-card">
+            <div class="row">
+              <div class="row-left">
+                <span class="icon-circle" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/>
+                    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+                  </svg>
+                </span>
+                <div>
+                  <div class="row-title" data-i18n="panel_clean">Clean Mode</div>
+                  <div class="row-sub" data-i18n="panel_clean_sub">Lock keyboard</div>
+                </div>
+              </div>
+              <div class="toggle" id="cleanToggle" role="switch" aria-checked="true" aria-label="Toggle Clean Mode" tabindex="0"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-top" style="margin-bottom: 2px;">
+              <div class="card-title" data-i18n="panel_window">Window Management</div>
+            </div>
+            <div class="win-grid" role="group" aria-label="Window layouts">
+              <button class="win-btn" type="button" data-layout="Left">
+                <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="2" width="20" height="14" rx="2"/>
+                  <rect x="4" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
+                </svg>
+                <span data-i18n="win_left">Left</span>
+              </button>
+              <button class="win-btn" type="button" data-layout="Center">
+                <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="2" width="20" height="14" rx="2"/>
+                  <rect x="7" y="4" width="10" height="10" fill="currentColor" opacity="0.35"/>
+                </svg>
+                <span data-i18n="win_center">Center</span>
+              </button>
+              <button class="win-btn active" type="button" data-layout="Max">
+                <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="2" width="20" height="14" rx="2"/>
+                  <rect x="4" y="4" width="16" height="10" fill="currentColor" opacity="0.35"/>
+                </svg>
+                <span data-i18n="win_max">Max</span>
+              </button>
+              <button class="win-btn" type="button" data-layout="Right">
+                <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="2" width="20" height="14" rx="2"/>
+                  <rect x="12" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
+                </svg>
+                <span data-i18n="win_right">Right</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="row">
+              <div class="row-left">
+                <span class="icon-circle" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                  </svg>
+                </span>
+                <div>
+                  <div class="row-title">
+                    <span data-i18n="panel_clip">Clipboard History</span> <span class="badge">12</span>
+                  </div>
+                  <div class="row-sub" data-i18n="panel_clip_sub">Recent items &amp; quick popup</div>
+                </div>
+              </div>
+              <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <section id="features" class="features">
-      <h2 data-i18n="features_heading">Everything you need in one panel</h2>
+      <h2 class="reveal" data-i18n="features_heading">Everything you need in one panel</h2>
       <div class="features-grid">
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 0ms;">
           <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
           <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.</p>
           <p class="how-to" data-i18n-html="f1_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 60ms;">
           <h3 data-i18n="f2_title">Quick Mirror</h3>
           <p data-i18n="f2_desc">Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.</p>
           <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 120ms;">
           <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
           <p data-i18n="f3_desc">Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.</p>
           <p class="how-to" data-i18n-html="f3_use"><strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 0ms;">
           <h3 data-i18n="f4_title">Window Management</h3>
           <p data-i18n="f4_desc">Organize your workspace faster by snapping the active window into clean, balanced positions on screen.</p>
           <p class="how-to" data-i18n-html="f4_use"><strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 60ms;">
           <h3><span data-i18n="f5_title">Clipboard History</span> <span class="tag">v1.1.2</span></h3>
           <p data-i18n="f5_desc">Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.</p>
           <p class="how-to" data-i18n-html="f5_use"><strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.</p>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--reveal-delay: 120ms;">
           <h3 data-i18n="f6_title">Clean Floating Panel</h3>
           <p data-i18n="f6_desc">A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.</p>
           <p class="how-to" data-i18n-html="f6_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.</p>
@@ -1094,7 +1359,7 @@
       </div>
     </section>
 
-    <section id="install" class="install">
+    <section id="install" class="install reveal">
       <h2 data-i18n="install_heading">Installation &amp; Quick Start</h2>
       <ol class="guide-steps">
         <li>
@@ -1114,7 +1379,7 @@
 open /Applications/OneDash.app</pre>
     </section>
 
-    <footer>
+    <footer class="reveal">
       <span data-i18n-html="footer_copy">&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+</span>
       <span>
         <a href="https://github.com/NguyenThanhDat2004/OneDash/issues" data-i18n="footer_issue">Report an Issue</a> ·
@@ -1124,7 +1389,44 @@ open /Applications/OneDash.app</pre>
   </div>
 
   <script>
-    // ---------- Dark Mode Toggle (#447) ----------
+    // ---------- Tạo bầu trời sao cho Dark Mode ----------
+    (function generateStars() {
+      const container = document.getElementById('ambientStars');
+      if (!container) return;
+      const count = 42;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('span');
+        star.className = 'star';
+        const size = (Math.random() * 2 + 1).toFixed(1);
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = (Math.random() * 100).toFixed(2) + '%';
+        star.style.top = (Math.random() * 75).toFixed(2) + '%';
+        star.style.setProperty('--dur', (Math.random() * 3 + 2).toFixed(2) + 's');
+        star.style.setProperty('--delay', (Math.random() * 3).toFixed(2) + 's');
+        frag.appendChild(star);
+      }
+      container.appendChild(frag);
+    })();
+
+    // ---------- Scroll Reveal Animation ----------
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('in-view'));
+    }
+
+    // ---------- Dark Mode Toggle (#447) + Ripple Transition ----------
     const themeToggle = document.getElementById('themeToggle');
 
     function setTheme(theme, persist) {
@@ -1138,9 +1440,50 @@ open /Applications/OneDash.app</pre>
     themeToggle.setAttribute('aria-checked', String(initialTheme === 'dark'));
 
     themeToggle.addEventListener('click', function () {
-      const nextDark = themeToggle.getAttribute('aria-checked') !== 'true';
-      setTheme(nextDark ? 'dark' : 'light', true);
+      const nextTheme = themeToggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!document.startViewTransition || reduceMotion) {
+        setTheme(nextTheme, true);
+        return;
+      }
+
+      const rect = themeToggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = document.startViewTransition(() => setTheme(nextTheme, true));
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 560,
+            easing: 'cubic-bezier(.22, .61, .36, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      }).catch(() => {});
     });
+
+    // ---------- Hiệu ứng sống động nhẹ cho thanh CPU/RAM ----------
+    const cpuVal = document.getElementById('cpuVal');
+    const cpuBar = document.getElementById('cpuBar');
+    if (cpuVal && cpuBar) {
+      setInterval(() => {
+        const next = 14 + Math.floor(Math.random() * 16);
+        cpuVal.textContent = next + '%';
+        cpuBar.style.width = next + '%';
+      }, 2800);
+    }
 
     // ---------- Multi-language Dropdown (EN / VI / RU) ----------
     const translations = {
