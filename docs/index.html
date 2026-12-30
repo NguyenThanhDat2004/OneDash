@@ -14,6 +14,18 @@
   <meta property="og:url" content="https://nguyenthanhdat2004.github.io/OneDash/" />
   <meta property="og:image" content="https://github.com/user-attachments/assets/026417b7-2f71-4ea7-a203-c2b3b82096f9" />
 
+  <!-- Tránh nháy sáng khi tải trang ở chế độ Dark Mode -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('onedash_theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,9 +42,11 @@
   }
   </script>
 
+  <!-- Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 -->
   <style>
     :root {
-      /* Bảng màu nâu xám tro dịu mắt */
+      color-scheme: light;
+      /* Bảng màu sáng (nâu xám tro dịu mắt) */
       --bg: #ece6df;
       --surface: #faf7f2;
       --surface-soft: #f3ede5;
@@ -40,15 +54,46 @@
       --border-strong: #bfae9c;
       --text: #2b211a;
       --muted: #756456;
+      --howto-text: #5a483a;
+      --code-text: #4a3525;
+      --pre-text: #3d2d22;
       --accent: #6b4f3a;
       --accent-hover: #523b2a;
       --accent-soft: #e8dcd0;
       --track: #e2d8cc;
 
-      /* Màu thanh tiến trình trong System Monitor */
+      /* Màu thanh tiến trình */
       --bar-cpu: #6b4f3a;
       --bar-ram: #6c7d62;
       --bar-disk: #b9854f;
+
+      /* Biến UX/UI dùng cho nút toggle #447 */
+      --ux-accent: #6a57f2;
+      --ux-ease: cubic-bezier(.2,.8,.2,1);
+      --ux-spring: cubic-bezier(.34,1.45,.64,1);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f0e13;
+      --surface: #18171e;
+      --surface-soft: #211f28;
+      --border: rgba(244, 240, 232, 0.1);
+      --border-strong: rgba(244, 240, 232, 0.2);
+      --text: #f4f0e8;
+      --muted: rgba(244, 240, 232, 0.65);
+      --howto-text: rgba(244, 240, 232, 0.8);
+      --code-text: #e2c7a8;
+      --pre-text: #e8dfd2;
+      --accent: #c8a27a;
+      --accent-hover: #d8b58f;
+      --accent-soft: rgba(200, 162, 122, 0.16);
+      --track: rgba(244, 240, 232, 0.14);
+
+      --bar-cpu: #c8a27a;
+      --bar-ram: #88b378;
+      --bar-disk: #e09f5a;
+      --ux-accent: #b7a4ff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,6 +108,7 @@
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       font-size: 16px;
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
     .container {
@@ -73,7 +119,6 @@
 
     a { color: inherit; }
 
-    /* Khung bọc logo chuẩn vuông, không bị bóp bởi padding % */
     .logo-box {
       display: inline-flex;
       align-items: center;
@@ -84,7 +129,7 @@
       overflow: hidden;
       flex-shrink: 0;
       padding: 0;
-      box-shadow: 0 2px 6px rgba(43, 33, 26, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     }
 
     .logo-box svg {
@@ -99,6 +144,7 @@
       background: var(--surface);
       position: relative;
       z-index: 30;
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .nav {
@@ -129,13 +175,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     .nav-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 18px;
       align-items: center;
     }
 
@@ -146,6 +192,99 @@
     }
 
     .nav-links a:hover { color: var(--text); }
+
+    .nav-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ---------- Nút Dark Mode #447 (thu gọn vừa thanh header) ---------- */
+    .u447-wrap {
+      position: relative;
+      width: 64px;
+      height: 27px;
+      flex-shrink: 0;
+    }
+
+    .u447 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 176px;
+      height: 74px;
+      transform: scale(0.3636);
+      transform-origin: top left;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .u447-b {
+      position: relative;
+      width: 176px;
+      height: 74px;
+      padding: 0;
+      border: 0;
+      border-radius: 37px;
+      overflow: hidden;
+      isolation: isolate;
+      cursor: pointer;
+      background: #4FA8F7;
+      box-shadow: inset 0 3px 7px rgba(0,0,0,.28), inset 0 -1px 2px rgba(255,255,255,.25), 0 0 0 1px rgba(0,0,0,.06), 0 10px 24px -14px rgba(20,40,90,.55);
+      transition: transform .45s var(--ux-spring);
+    }
+
+    .u447-b:active { transform: scale(.96); }
+    .u447 .u447-b:focus-visible { outline: 4px solid var(--ux-accent); outline-offset: 6px; }
+    .u447-b > * { position: absolute; pointer-events: none; }
+
+    .u447-sky { inset: 0; background: linear-gradient(180deg, #3E97EC, #86C8FF); transition: opacity .6s; }
+    .u447-ngt { inset: 0; opacity: 0; background: linear-gradient(180deg, #151840, #2C3170); transition: opacity .6s; }
+
+    .u447-halo { left: 6px; top: 6px; width: 62px; height: 62px; transition: transform .75s var(--ux-spring); }
+    .u447-halo i { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: rgba(255,255,255,.12); transform: translate(-50%,-50%); }
+    .u447-halo i:nth-child(1) { width: 96px; height: 96px; }
+    .u447-halo i:nth-child(2) { width: 132px; height: 132px; background: rgba(255,255,255,.09); }
+    .u447-halo i:nth-child(3) { width: 170px; height: 170px; background: rgba(255,255,255,.06); }
+
+    .u447-cl { right: -14px; bottom: -16px; width: 136px; height: 68px; transition: transform .6s var(--ux-ease) .05s; }
+    .u447-cl g { animation: u447-drift 7s ease-in-out infinite alternate; }
+    .u447-cl g+g { animation-duration: 5.5s; }
+    @keyframes u447-drift { to { transform: translateX(-5px); } }
+
+    .u447-sr { left: 16px; top: 8px; width: 90px; height: 58px; opacity: 0; transform: translateY(-36px); transition: transform .6s var(--ux-ease), opacity .4s; }
+    .u447-sr path, .u447-sr circle { fill: #FFFFFF; transform-box: fill-box; transform-origin: center; animation: u447-tw 2.4s ease-in-out infinite; }
+    .u447-sr :nth-child(2n) { animation-delay: -.8s; }
+    .u447-sr :nth-child(3n) { animation-delay: -1.6s; }
+    @keyframes u447-tw { 50% { opacity: .45; transform: scale(.7); } }
+
+    .u447-th {
+      left: 6px; top: 6px; width: 62px; height: 62px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFE27A, #FFC21F 60%, #F2A900);
+      box-shadow: 0 4px 8px rgba(0,0,0,.28), inset -3px -4px 6px rgba(190,110,0,.35), inset 3px 3px 5px rgba(255,255,255,.45);
+      transition: transform .75s var(--ux-spring);
+    }
+    .u447-th::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F4F3FA, #D6D3E6 65%, #B9B5CF);
+      box-shadow: inset -3px -4px 6px rgba(70,64,110,.35), inset 3px 3px 5px rgba(255,255,255,.6);
+      opacity: 0; transition: opacity .45s .1s;
+    }
+    .u447-th svg { position: absolute; inset: 0; width: 62px; height: 62px; }
+    .u447-th circle { fill: #A9A4C4; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: opacity .3s, transform .5s var(--ux-spring); }
+    .u447-th circle:nth-child(2) { transition-delay: .06s; }
+    .u447-th circle:nth-child(3) { transition-delay: .12s; }
+
+    .u447-b[aria-checked="true"] .u447-ngt { opacity: 1; }
+    .u447-b[aria-checked="true"] .u447-halo { transform: translateX(102px); }
+    .u447-b[aria-checked="true"] .u447-th { transform: translateX(102px) rotate(200deg); }
+    .u447-b[aria-checked="true"] .u447-th::before { opacity: 1; }
+    .u447-b[aria-checked="true"] .u447-th circle { opacity: 1; transform: none; transition-delay: .25s; }
+    .u447-b[aria-checked="true"] .u447-cl { transform: translateY(56px); transition-delay: 0s; }
+    .u447-b[aria-checked="true"] .u447-sr { opacity: 1; transform: none; transition-delay: .15s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .u447, .u447 * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
 
     /* ---------- Language Dropdown ---------- */
     .lang-dropdown {
@@ -169,26 +308,18 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .lang-trigger:hover {
-      background: var(--accent-soft);
-    }
+    .lang-trigger:hover { background: var(--accent-soft); }
 
     .lang-flag svg {
       width: 20px;
       height: 14px;
       border-radius: 2px;
       display: block;
-      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2);
     }
 
-    .lang-caret {
-      color: var(--muted);
-      transition: transform 0.15s ease;
-    }
-
-    .lang-dropdown.open .lang-caret {
-      transform: rotate(180deg);
-    }
+    .lang-caret { color: var(--muted); transition: transform 0.15s ease; }
+    .lang-dropdown.open .lang-caret { transform: rotate(180deg); }
 
     .lang-menu {
       display: none;
@@ -202,13 +333,11 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 10px;
-      box-shadow: 0 10px 24px rgba(43, 33, 26, 0.14);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
       z-index: 50;
     }
 
-    .lang-dropdown.open .lang-menu {
-      display: flex;
-    }
+    .lang-dropdown.open .lang-menu { display: flex; }
 
     .lang-option {
       display: flex;
@@ -227,29 +356,11 @@
       transition: background 0.12s ease;
     }
 
-    .lang-option:hover {
-      background: var(--surface-soft);
-    }
-
-    .lang-option.active {
-      background: var(--accent-soft);
-      font-weight: 650;
-      color: var(--accent);
-    }
-
-    .lang-name {
-      flex: 1;
-    }
-
-    .lang-check {
-      font-size: 0.82rem;
-      color: var(--accent);
-      opacity: 0;
-    }
-
-    .lang-option.active .lang-check {
-      opacity: 1;
-    }
+    .lang-option:hover { background: var(--surface-soft); }
+    .lang-option.active { background: var(--accent-soft); font-weight: 650; color: var(--accent); }
+    .lang-name { flex: 1; }
+    .lang-check { font-size: 0.82rem; color: var(--accent); opacity: 0; }
+    .lang-option.active .lang-check { opacity: 1; }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -260,12 +371,7 @@
       padding: 56px 0;
     }
 
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 
     .pill {
       display: inline-flex;
@@ -279,23 +385,9 @@
       border: 1px solid var(--border);
     }
 
-    .hero-logo-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .hero-logo-row .logo-box {
-      width: 72px;
-      height: 72px;
-      box-shadow: 0 6px 16px rgba(43, 33, 26, 0.12);
-    }
-
-    .hero-logo-caption {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .hero-logo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .hero-logo-row .logo-box { width: 72px; height: 72px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
+    .hero-logo-caption { font-size: 0.84rem; color: var(--muted); }
 
     h1 {
       font-size: clamp(1.9rem, 4vw, 2.55rem);
@@ -305,19 +397,9 @@
       margin-bottom: 16px;
     }
 
-    .subtitle {
-      font-size: 1.02rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-      max-width: 500px;
-    }
+    .subtitle { font-size: 1.02rem; color: var(--muted); margin-bottom: 28px; max-width: 500px; }
 
-    .cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .cta-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 
     .btn {
       display: inline-flex;
@@ -332,25 +414,14 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .btn-primary { color: #16120e; }
     .btn-primary:hover { background: var(--accent-hover); }
 
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
     .btn-secondary:hover { background: var(--surface-soft); }
 
-    .meta-note {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .meta-note { font-size: 0.84rem; color: var(--muted); }
 
     /* ---------- Panel Mockup ---------- */
     .panel {
@@ -358,7 +429,8 @@
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 8px 24px rgba(43, 33, 26, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .panel-head {
@@ -370,27 +442,10 @@
       margin-bottom: 14px;
     }
 
-    .panel-app {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .panel-app .logo-box {
-      width: 36px;
-      height: 36px;
-    }
-
-    .app-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      line-height: 1.2;
-    }
-
-    .app-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
+    .panel-app { display: flex; align-items: center; gap: 10px; }
+    .panel-app .logo-box { width: 36px; height: 36px; }
+    .app-title { font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
+    .app-sub { font-size: 0.74rem; color: var(--muted); }
 
     .version-pill {
       font-size: 0.76rem;
@@ -407,74 +462,22 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     .panel-card:last-child { margin-bottom: 0; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-title { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; }
+    .card-meta { font-size: 0.72rem; color: var(--muted); }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+    .stat-val { font-size: 1rem; font-weight: 750; margin: 2px 0 6px; }
+    .bar { height: 5px; background: var(--track); border-radius: 99px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: 99px; }
 
-    .card-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    .card-meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
-    .stat-name {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-
-    .stat-val {
-      font-size: 1rem;
-      font-weight: 750;
-      margin: 2px 0 6px;
-    }
-
-    .bar {
-      height: 5px;
-      background: var(--track);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .bar > span {
-      display: block;
-      height: 100%;
-      border-radius: 99px;
-    }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .row-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .row-left { display: flex; align-items: center; gap: 11px; }
 
     .icon-circle {
       width: 30px;
@@ -489,15 +492,8 @@
       flex-shrink: 0;
     }
 
-    .row-title {
-      font-size: 0.88rem;
-      font-weight: 650;
-    }
-
-    .row-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
+    .row-title { font-size: 0.88rem; font-weight: 650; }
+    .row-sub { font-size: 0.74rem; color: var(--muted); }
 
     .play-btn {
       width: 28px;
@@ -515,7 +511,6 @@
 
     .play-btn:hover { background: var(--accent-soft); }
 
-    /* Toggle Clean Mode */
     .toggle {
       width: 36px;
       height: 20px;
@@ -530,28 +525,10 @@
       transition: background 0.15s;
     }
 
-    .toggle.off {
-      background: var(--track);
-      border-color: var(--border-strong);
-      justify-content: flex-start;
-    }
+    .toggle.off { background: var(--track); border-color: var(--border-strong); justify-content: flex-start; }
+    .toggle::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
 
-    .toggle::after {
-      content: "";
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }
-
-    /* Window Management */
-    .win-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .win-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 
     .win-btn {
       display: flex;
@@ -570,18 +547,9 @@
       transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
 
-    .win-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
+    .win-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .win-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    .win-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Clipboard History Badge */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -596,31 +564,15 @@
       font-weight: 700;
       margin-left: 6px;
     }
+    :root[data-theme="dark"] .badge { color: #16120e; }
 
-    .chevron {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    .chevron { color: var(--muted); font-size: 0.9rem; }
 
     /* ---------- Sections ---------- */
     section { scroll-margin-top: 24px; }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 18px;
-    }
-
-    .features {
-      padding: 8px 0 56px;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-    }
+    h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 18px; }
+    .features { padding: 8px 0 56px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
 
     .feature-card {
       display: flex;
@@ -630,37 +582,21 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background 0.35s ease;
     }
 
     .feature-card:hover { border-color: var(--border-strong); }
-
-    .feature-card h3 {
-      font-size: 0.99rem;
-      font-weight: 680;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .feature-card p {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
+    .feature-card h3 { font-size: 0.99rem; font-weight: 680; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .feature-card p { font-size: 0.9rem; color: var(--muted); }
     .feature-card .how-to {
       margin-top: auto;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
       font-size: 0.84rem;
-      color: #5a483a;
+      color: var(--howto-text);
       line-height: 1.55;
     }
-
-    .feature-card .how-to strong {
-      color: var(--accent);
-    }
+    .feature-card .how-to strong { color: var(--accent); }
 
     .tag {
       font-size: 0.68rem;
@@ -678,7 +614,7 @@
       background: var(--accent-soft);
       padding: 2px 5px;
       border-radius: 4px;
-      color: #4a3525;
+      color: var(--code-text);
     }
 
     /* ---------- Install & Quick Start ---------- */
@@ -688,23 +624,11 @@
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 56px;
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
-    .guide-steps {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .guide-steps li {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
+    .guide-steps { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+    .guide-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; color: var(--muted); }
 
     .step-num {
       width: 24px;
@@ -730,7 +654,7 @@
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.85rem;
-      color: #3d2d22;
+      color: var(--pre-text);
       line-height: 1.55;
     }
 
@@ -747,21 +671,11 @@
       color: var(--muted);
     }
 
-    footer a {
-      color: var(--muted);
-      text-decoration: none;
-      border-bottom: 1px solid var(--border-strong);
-    }
-
+    footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
     footer a:hover { color: var(--text); }
 
-    /* ---------- Responsive ---------- */
     @media (max-width: 820px) {
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 32px;
-        padding: 36px 0 44px;
-      }
+      .hero { grid-template-columns: 1fr; gap: 32px; padding: 36px 0 44px; }
       .nav { flex-wrap: wrap; }
       .nav-right { gap: 14px; }
       .nav-links { gap: 14px; }
@@ -781,9 +695,7 @@
       <clipPath id="gauge-band-clip">
         <path d="M 20.07 212 A 240 240 0 0 1 491.93 212 L 397.31 212 A 148 148 0 0 0 114.69 212 Z" />
       </clipPath>
-
       <path id="gear-tooth-unit" d="M -47 178 L -34 242 L 34 242 L 47 178 Z" />
-
       <g id="gear-solid">
         <g transform="translate(256 256)">
           <use href="#gear-tooth-unit" transform="rotate(-90)" />
@@ -794,31 +706,25 @@
           <circle cx="0" cy="0" r="194" />
         </g>
       </g>
-
       <mask id="gear-cut-mask">
         <rect x="0" y="236" width="512" height="276" fill="#ffffff" />
         <circle cx="256" cy="256" r="138" fill="#000000" />
       </mask>
-
       <mask id="gear-silhouette-mask">
         <use href="#gear-solid" fill="#ffffff" mask="url(#gear-cut-mask)" />
       </mask>
-
       <clipPath id="semi-clip">
         <path d="M 174 268 A 82 82 0 0 0 338 268 Z" />
       </clipPath>
-
       <clipPath id="pivot-clip">
         <circle cx="256" cy="268" r="24" />
       </clipPath>
-
       <g id="onedash-logo">
         <g clip-path="url(#gauge-band-clip)">
           <path d="M 256 256 L 0 256 L 0 -4 L 106 -4 Z" fill="#ff3434" />
           <path d="M 256 256 L 106 -4 L 406 -4 Z" fill="#4cb0ff" />
           <path d="M 256 256 L 406 -4 L 512 -4 L 512 256 Z" fill="#22c922" />
           <rect x="0" y="186" width="512" height="26" fill="#535d8a" />
-
           <g transform="translate(256 256)" stroke-width="11" stroke-linecap="round">
             <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-62)" />
             <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-46)" />
@@ -829,24 +735,20 @@
             <line x1="0" y1="-142" x2="0" y2="-176" stroke="#007a14" transform="rotate(62)" />
           </g>
         </g>
-
         <g mask="url(#gear-silhouette-mask)">
           <rect x="0" y="236" width="512" height="276" fill="#efa908" />
           <g transform="translate(15 -3)">
             <use href="#gear-solid" fill="#fcc822" />
           </g>
         </g>
-
         <g clip-path="url(#semi-clip)">
           <rect x="174" y="268" width="164" height="84" fill="#2b8ef5" />
           <path d="M 190 268 A 82 82 0 0 0 354 268 Z" fill="#4fb2fc" />
         </g>
-
         <g transform="translate(256 268) rotate(-45)">
           <path d="M 0 0 L 14 -10 L 14 -116 L 0 -142 Z" fill="#4f5d8c" />
           <path d="M 0 0 L -14 -10 L -14 -116 L 0 -142 Z" fill="#3a466e" />
         </g>
-
         <g clip-path="url(#pivot-clip)">
           <circle cx="256" cy="268" r="24" fill="#d91b1b" />
           <circle cx="261" cy="265" r="22" fill="#ff3434" />
@@ -875,53 +777,92 @@
           <a href="https://ko-fi.com/A0A72B59US" data-i18n="nav_support">Support</a>
         </div>
 
-        <!-- Dropdown chuyển ngôn ngữ: Anh / Việt / Nga -->
-        <div class="lang-dropdown" id="langDropdown">
-          <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language switcher">
-            <span class="lang-flag" id="langCurrentFlag"></span>
-            <span class="lang-code" id="langCurrentCode">EN</span>
-            <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
-          </button>
-
-          <div class="lang-menu" id="langMenu" role="listbox" aria-label="Select language">
-            <button class="lang-option active" type="button" role="option" aria-selected="true" data-lang="en" data-code="EN">
-              <span class="lang-flag">
-                <svg viewBox="0 0 60 40" aria-hidden="true">
-                  <rect width="60" height="40" fill="#012169"/>
-                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
-                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
-                  <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
-                  <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+        <div class="nav-controls">
+          <!-- Nút Bật/Tắt Dark Mode (Lucian UX/UI #447) -->
+          <div class="u447-wrap" title="Toggle Dark Mode">
+            <div class="u447">
+              <button type="button" class="u447-b" id="themeToggle" role="switch" aria-checked="false" aria-label="Dark mode">
+                <span class="u447-sky"></span>
+                <span class="u447-ngt"></span>
+                <svg class="u447-sr" viewBox="0 0 90 58" aria-hidden="true">
+                  <path d="M14 9Q14 14 19 14Q14 14 14 19Q14 14 9 14Q14 14 14 9Z"/>
+                  <path d="M42 6Q42 10 46 10Q42 10 42 14Q42 10 38 10Q42 10 42 6Z"/>
+                  <path d="M28 31Q28 35 32 35Q28 35 28 39Q28 35 24 35Q28 35 28 31Z"/>
+                  <path d="M60 23Q60 26 63 26Q60 26 60 29Q60 26 57 26Q60 26 60 23Z"/>
+                  <circle cx="7" cy="31" r="1.3"/>
+                  <circle cx="50" cy="42" r="1.1"/>
+                  <circle cx="68" cy="10" r="1.3"/>
+                  <circle cx="36" cy="51" r="1"/>
+                  <circle cx="76" cy="38" r="1"/>
                 </svg>
-              </span>
-              <span class="lang-name">English</span>
-              <span class="lang-check" aria-hidden="true">✓</span>
+                <span class="u447-halo"><i></i><i></i><i></i></span>
+                <svg class="u447-cl" viewBox="0 0 136 68" aria-hidden="true">
+                  <g fill="#CFE7FF">
+                    <circle cx="34" cy="46" r="18"/><circle cx="58" cy="36" r="20"/><circle cx="86" cy="40" r="18"/><circle cx="110" cy="28" r="21"/><circle cx="132" cy="40" r="18"/>
+                  </g>
+                  <g fill="#FFFFFF">
+                    <circle cx="22" cy="60" r="16"/><circle cx="46" cy="52" r="18"/><circle cx="74" cy="56" r="18"/><circle cx="98" cy="46" r="19"/><circle cx="124" cy="54" r="19"/>
+                  </g>
+                </svg>
+                <span class="u447-th">
+                  <svg viewBox="0 0 62 62" aria-hidden="true">
+                    <circle cx="22" cy="24" r="6.5"/>
+                    <circle cx="40" cy="38" r="8"/>
+                    <circle cx="39" cy="18" r="3.6"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown chuyển ngôn ngữ: Anh / Việt / Nga -->
+          <div class="lang-dropdown" id="langDropdown">
+            <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language switcher">
+              <span class="lang-flag" id="langCurrentFlag"></span>
+              <span class="lang-code" id="langCurrentCode">EN</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </button>
 
-            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="vi" data-code="VI">
-              <span class="lang-flag">
-                <svg viewBox="0 0 60 40" aria-hidden="true">
-                  <rect width="60" height="40" fill="#da251d"/>
-                  <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
-                </svg>
-              </span>
-              <span class="lang-name">Tiếng Việt</span>
-              <span class="lang-check" aria-hidden="true">✓</span>
-            </button>
+            <div class="lang-menu" id="langMenu" role="listbox" aria-label="Select language">
+              <button class="lang-option active" type="button" role="option" aria-selected="true" data-lang="en" data-code="EN">
+                <span class="lang-flag">
+                  <svg viewBox="0 0 60 40" aria-hidden="true">
+                    <rect width="60" height="40" fill="#012169"/>
+                    <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
+                    <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+                    <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
+                    <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+                  </svg>
+                </span>
+                <span class="lang-name">English</span>
+                <span class="lang-check" aria-hidden="true">✓</span>
+              </button>
 
-            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="ru" data-code="RU">
-              <span class="lang-flag">
-                <svg viewBox="0 0 60 40" aria-hidden="true">
-                  <rect width="60" height="13.34" y="0" fill="#ffffff"/>
-                  <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
-                  <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
-                </svg>
-              </span>
-              <span class="lang-name">Русский</span>
-              <span class="lang-check" aria-hidden="true">✓</span>
-            </button>
+              <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="vi" data-code="VI">
+                <span class="lang-flag">
+                  <svg viewBox="0 0 60 40" aria-hidden="true">
+                    <rect width="60" height="40" fill="#da251d"/>
+                    <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
+                  </svg>
+                </span>
+                <span class="lang-name">Tiếng Việt</span>
+                <span class="lang-check" aria-hidden="true">✓</span>
+              </button>
+
+              <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="ru" data-code="RU">
+                <span class="lang-flag">
+                  <svg viewBox="0 0 60 40" aria-hidden="true">
+                    <rect width="60" height="13.34" y="0" fill="#ffffff"/>
+                    <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
+                    <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
+                  </svg>
+                </span>
+                <span class="lang-name">Русский</span>
+                <span class="lang-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -983,7 +924,6 @@
           <span class="version-pill">v1.1.2</span>
         </div>
 
-        <!-- 1. System Monitor -->
         <div class="panel-card">
           <div class="card-top">
             <div class="card-title">
@@ -1015,7 +955,6 @@
           </div>
         </div>
 
-        <!-- 2. Quick Mirror -->
         <div class="panel-card">
           <div class="row">
             <div class="row-left">
@@ -1038,7 +977,6 @@
           </div>
         </div>
 
-        <!-- 3. Clean Mode -->
         <div class="panel-card">
           <div class="row">
             <div class="row-left">
@@ -1057,7 +995,6 @@
           </div>
         </div>
 
-        <!-- 4. Window Management -->
         <div class="panel-card">
           <div class="card-top" style="margin-bottom: 2px;">
             <div class="card-title" data-i18n="panel_window">Window Management</div>
@@ -1094,7 +1031,6 @@
           </div>
         </div>
 
-        <!-- 5. Clipboard History -->
         <div class="panel-card">
           <div class="row">
             <div class="row-left">
@@ -1188,6 +1124,25 @@ open /Applications/OneDash.app</pre>
   </div>
 
   <script>
+    // ---------- Dark Mode Toggle (#447) ----------
+    const themeToggle = document.getElementById('themeToggle');
+
+    function setTheme(theme, persist) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeToggle.setAttribute('aria-checked', String(isDark));
+      if (persist) localStorage.setItem('onedash_theme', isDark ? 'dark' : 'light');
+    }
+
+    const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    themeToggle.setAttribute('aria-checked', String(initialTheme === 'dark'));
+
+    themeToggle.addEventListener('click', function () {
+      const nextDark = themeToggle.getAttribute('aria-checked') !== 'true';
+      setTheme(nextDark ? 'dark' : 'light', true);
+    });
+
+    // ---------- Multi-language Dropdown (EN / VI / RU) ----------
     const translations = {
       en: {
         page_title: 'OneDash — Native macOS Menu Bar Utility',
@@ -1455,6 +1410,28 @@ open /Applications/OneDash.app</pre>
     });
 
     applyLanguage(currentLang);
+
+    // Tự động lấy số phiên bản mới nhất từ GitHub Releases
+    fetch('https://api.github.com/repos/NguyenThanhDat2004/OneDash/releases/latest')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.tag_name) return;
+        const ver = data.tag_name;
+        const dmg = 'OneDash-' + ver + '.dmg';
+
+        document.querySelectorAll('.pill, .version-pill, .tag').forEach((el) => {
+          if (/^v\d+\.\d+\.\d+/.test(el.textContent.trim())) {
+            el.textContent = ver;
+          }
+        });
+
+        document.querySelectorAll('code').forEach((el) => {
+          if (/OneDash-v\d+\.\d+\.\d+\.dmg/.test(el.textContent)) {
+            el.textContent = dmg;
+          }
+        });
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
