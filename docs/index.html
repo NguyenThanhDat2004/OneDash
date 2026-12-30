@@ -75,6 +75,13 @@
 
     a { color: inherit; }
 
+    /* Logo SVG dùng chung */
+    .logo {
+      display: block;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
     /* ---------- Header ---------- */
     header {
       border-bottom: 1px solid var(--border);
@@ -84,7 +91,7 @@
     .nav {
       max-width: 960px;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -100,10 +107,11 @@
       text-decoration: none;
     }
 
-    .brand img {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
+    .brand .logo {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
     }
 
     .nav-links {
@@ -147,6 +155,26 @@
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
+    }
+
+    .hero-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-logo-row .logo {
+      width: 68px;
+      height: 68px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(43, 33, 26, 0.08);
+    }
+
+    .hero-logo-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
     h1 {
@@ -228,16 +256,11 @@
       gap: 10px;
     }
 
-    .app-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      border: 1px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
+    .panel-app .logo {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: #fff;
     }
 
     .app-title {
@@ -386,7 +409,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      transition: background 0.15s, justify-content 0.15s;
+      transition: background 0.15s;
     }
 
     .toggle.off {
@@ -404,7 +427,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
-    /* Window Management 4 nút có icon như ảnh 2 */
+    /* Window Management 4 nút có icon */
     .win-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -591,10 +614,71 @@
   </style>
 </head>
 <body>
+
+  <!-- Định nghĩa logo SVG dùng lại nhiều nơi -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="onedash-logo" viewBox="0 0 512 512">
+      <!-- Nền trắng bo góc nhẹ -->
+      <rect width="512" height="512" rx="64" fill="#ffffff"/>
+
+      <!-- Vòng cung trên: đỏ (trái) - xanh dương (giữa) - xanh lá (phải) -->
+      <!-- Đỏ -->
+      <path d="M54 218 A202 202 0 0 1 152 78 L214 156 A104 104 0 0 0 158 222 Z" fill="#f52828"/>
+      <!-- Xanh dương -->
+      <path d="M152 78 A202 202 0 0 1 360 78 L298 156 A104 104 0 0 0 214 156 Z" fill="#3da5ff"/>
+      <!-- Xanh lá -->
+      <path d="M360 78 A202 202 0 0 1 458 218 L354 222 A104 104 0 0 0 298 156 Z" fill="#18c21f"/>
+
+      <!-- Viền xanh xám đậm ở chân vòng cung trái & phải -->
+      <rect x="46" y="206" width="88" height="24" rx="4" fill="#4d5e8c"/>
+      <rect x="378" y="206" width="88" height="24" rx="4" fill="#4d5e8c"/>
+
+      <!-- Vạch chia trên vòng cung -->
+      <!-- Đỏ: 2 vạch -->
+      <line x1="112" y1="148" x2="132" y2="132" stroke="#9e1c1c" stroke-width="12" stroke-linecap="round"/>
+      <line x1="136" y1="170" x2="156" y2="156" stroke="#9e1c1c" stroke-width="12" stroke-linecap="round"/>
+      <!-- Xanh dương: 3 vạch -->
+      <line x1="224" y1="96" x2="226" y2="122" stroke="#1b62b8" stroke-width="12" stroke-linecap="round"/>
+      <line x1="256" y1="88" x2="256" y2="116" stroke="#1b62b8" stroke-width="12" stroke-linecap="round"/>
+      <line x1="288" y1="96" x2="286" y2="122" stroke="#1b62b8" stroke-width="12" stroke-linecap="round"/>
+      <!-- Xanh lá: 2 vạch -->
+      <line x1="360" y1="156" x2="380" y2="172" stroke="#157a19" stroke-width="12" stroke-linecap="round"/>
+      <line x1="386" y1="136" x2="406" y2="152" stroke="#157a19" stroke-width="12" stroke-linecap="round"/>
+
+      <!-- Khoảng trắng bên trong bán nguyệt -->
+      <circle cx="256" cy="264" r="102" fill="#ffffff"/>
+
+      <!-- Bánh răng vàng phía dưới -->
+      <!-- Thân bánh răng -->
+      <path d="M28 242 H132 V282 H118 L142 330 L88 368 L62 336 H28 V296 H28 Z" fill="#f7b500"/>
+      <path d="M484 242 H380 V282 H394 L370 330 L424 368 L450 336 H484 V296 Z" fill="#f7b500"/>
+      <!-- Vành bánh răng dưới -->
+      <path d="M66 332 L98 372 L70 414 L120 438 L132 420 L144 458 H236 L248 488 H264 L276 458 H368 L380 420 L392 438 L442 414 L414 372 L446 332 L396 322 H336 A80 80 0 0 1 176 322 H116 Z" fill="#f7b500"/>
+      <!-- Chi tiết đổ bóng /ngấn trong bánh răng -->
+      <path d="M176 322 A80 80 0 0 0 336 322 H310 A54 54 0 0 1 202 322 Z" fill="#e89e00"/>
+      <path d="M256 430 L274 452 H238 Z" fill="#e89e00"/>
+
+      <!-- Bán nguyệt xanh dương bên trong -->
+      <path d="M176 272 A80 80 0 0 0 336 272 Z" fill="#4bb2f9"/>
+      <path d="M190 272 A66 66 0 0 0 322 272 Z" fill="#3ea3ec"/>
+
+      <!-- Kim đồng hồ (hướng 10:30) -->
+      <path d="M256 264 L158 174 L150 190 L246 276 Z" fill="#455784"/>
+      <path d="M158 174 L150 190 L164 196 L170 180 Z" fill="#586c9e"/>
+
+      <!-- Trục đỏ giữa -->
+      <circle cx="256" cy="268" r="28" fill="#ff2a2a"/>
+      <path d="M228 268 A28 28 0 0 0 284 268 Z" fill="#d91f1f"/>
+    </symbol>
+  </svg>
+
   <header>
     <nav class="nav">
       <a class="brand" href="https://nguyenthanhdat2004.github.io/OneDash/">
-        <img src="https://github.com/user-attachments/assets/026417b7-2f71-4ea7-a203-c2b3b82096f9" alt="OneDash icon" />
+        <!-- Logo trong header -->
+        <svg class="logo" viewBox="0 0 512 512" aria-label="OneDash Logo">
+          <use href="#onedash-logo"></use>
+        </svg>
         <span>OneDash</span>
       </a>
       <div class="nav-links">
@@ -615,6 +699,17 @@
           <span class="pill">macOS 14.0+</span>
           <span class="pill">Swift 6 + Obj-C</span>
           <span class="pill">MIT License</span>
+        </div>
+
+        <!-- Logo lớn ở Hero -->
+        <div class="hero-logo-row">
+          <svg class="logo" viewBox="0 0 512 512" aria-label="OneDash App Icon">
+            <use href="#onedash-logo"></use>
+          </svg>
+          <div>
+            <div class="app-title" style="font-size: 1.05rem;">OneDash</div>
+            <div class="hero-logo-caption">Native macOS Menu Bar Utility</div>
+          </div>
         </div>
 
         <h1>Your macOS menu bar, refined.</h1>
@@ -639,12 +734,10 @@
       <div class="panel" aria-label="OneDash Menu Bar Panel Preview">
         <div class="panel-head">
           <div class="panel-app">
-            <span class="app-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-              </svg>
-            </span>
+            <!-- Logo trong bảng điều khiển -->
+            <svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
+              <use href="#onedash-logo"></use>
+            </svg>
             <div>
               <div class="app-title">OneDash</div>
               <div class="app-sub">System Tools</div>
@@ -852,7 +945,6 @@ open /Applications/OneDash.app</pre>
 
   <!-- Tương tác nhẹ cho bản xem trước -->
   <script>
-    // Toggle Clean Mode
     const cleanToggle = document.getElementById('cleanToggle');
     function toggleClean() {
       const off = cleanToggle.classList.toggle('off');
@@ -863,7 +955,6 @@ open /Applications/OneDash.app</pre>
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleClean(); }
     });
 
-    // Window Management active button
     document.querySelectorAll('.win-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.win-btn').forEach((b) => b.classList.remove('active'));
@@ -871,7 +962,6 @@ open /Applications/OneDash.app</pre>
       });
     });
 
-    // Quick Mirror toggle text
     const mirrorBtn = document.getElementById('mirrorBtn');
     const mirrorSub = document.getElementById('mirrorSub');
     let mirrorOn = false;
