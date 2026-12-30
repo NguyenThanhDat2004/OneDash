@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OneDash — Native macOS Menu Bar Utility</title>
-  <meta name="description" content="Lightweight, open-source macOS menu bar app built with Swift 6 &amp; SwiftUI: real-time system monitor (CPU/RAM/Disk), keyboard cleaning lock (CGEventTap), window manager, quick mirror, and clipboard history." />
+  <meta name="description" content="A lightweight macOS menu bar utility combining real-time system monitoring (CPU/RAM/Disk), keyboard cleaning lock, window management, quick mirror, and clipboard history." />
   <link rel="canonical" href="https://nguyenthanhdat2004.github.io/OneDash/" />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="OneDash — Native macOS Menu Bar Utility" />
-  <meta property="og:description" content="A lightweight, open-source macOS menu bar app combining system monitoring, keyboard lock, window management, quick mirror, and clipboard history." />
+  <meta property="og:description" content="A lightweight macOS menu bar utility combining system monitoring, keyboard lock, window management, quick mirror, and clipboard history." />
   <meta property="og:url" content="https://nguyenthanhdat2004.github.io/OneDash/" />
   <meta property="og:image" content="https://github.com/user-attachments/assets/026417b7-2f71-4ea7-a203-c2b3b82096f9" />
 
@@ -22,11 +22,9 @@
     "operatingSystem": "macOS 14.0+",
     "applicationCategory": "UtilitiesApplication",
     "softwareVersion": "1.1.2",
-    "description": "A lightweight, open-source native macOS menu bar utility combining real-time system monitoring (Mach/BSD), hardware-level keyboard cleaning lock (CGEventTap), 4-layout window manager, quick mirror, and clipboard history.",
+    "description": "A lightweight macOS menu bar utility combining real-time system monitoring, keyboard cleaning lock, 4-layout window manager, quick mirror, and clipboard history.",
     "url": "https://nguyenthanhdat2004.github.io/OneDash/",
     "downloadUrl": "https://github.com/NguyenThanhDat2004/OneDash/releases/latest",
-    "codeRepository": "https://github.com/NguyenThanhDat2004/OneDash",
-    "license": "https://opensource.org/licenses/MIT",
     "author": { "@type": "Person", "name": "Nguyễn Thành Đạt" },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
@@ -99,6 +97,8 @@
     header {
       border-bottom: 1px solid var(--border);
       background: var(--surface);
+      position: relative;
+      z-index: 30;
     }
 
     .nav {
@@ -147,49 +147,108 @@
 
     .nav-links a:hover { color: var(--text); }
 
-    /* ---------- Language Switcher ---------- */
-    .lang-switch {
+    /* ---------- Language Dropdown ---------- */
+    .lang-dropdown {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lang-trigger {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px;
+      gap: 7px;
+      padding: 6px 10px;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-    }
-
-    .lang-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 24px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      background: transparent;
       cursor: pointer;
-      opacity: 0.65;
-      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .lang-btn:hover {
-      opacity: 1;
-      background: var(--surface);
+    .lang-trigger:hover {
+      background: var(--accent-soft);
     }
 
-    .lang-btn.active {
-      opacity: 1;
-      background: var(--surface);
-      border-color: var(--border-strong);
-      box-shadow: 0 1px 2px rgba(43, 33, 26, 0.08);
-    }
-
-    .lang-btn svg {
+    .lang-flag svg {
       width: 20px;
       height: 14px;
       border-radius: 2px;
       display: block;
-      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+    }
+
+    .lang-caret {
+      color: var(--muted);
+      transition: transform 0.15s ease;
+    }
+
+    .lang-dropdown.open .lang-caret {
+      transform: rotate(180deg);
+    }
+
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 152px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(43, 33, 26, 0.14);
+      z-index: 50;
+    }
+
+    .lang-dropdown.open .lang-menu {
+      display: flex;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .lang-option:hover {
+      background: var(--surface-soft);
+    }
+
+    .lang-option.active {
+      background: var(--accent-soft);
+      font-weight: 650;
+      color: var(--accent);
+    }
+
+    .lang-name {
+      flex: 1;
+    }
+
+    .lang-check {
+      font-size: 0.82rem;
+      color: var(--accent);
+      opacity: 0;
+    }
+
+    .lang-option.active .lang-check {
+      opacity: 1;
     }
 
     /* ---------- Hero ---------- */
@@ -559,14 +618,17 @@
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 14px;
     }
 
     .feature-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       transition: border-color 0.15s ease;
     }
@@ -574,9 +636,8 @@
     .feature-card:hover { border-color: var(--border-strong); }
 
     .feature-card h3 {
-      font-size: 0.98rem;
-      font-weight: 650;
-      margin-bottom: 8px;
+      font-size: 0.99rem;
+      font-weight: 680;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -586,6 +647,19 @@
     .feature-card p {
       font-size: 0.9rem;
       color: var(--muted);
+    }
+
+    .feature-card .how-to {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+      color: #5a483a;
+      line-height: 1.55;
+    }
+
+    .feature-card .how-to strong {
+      color: var(--accent);
     }
 
     .tag {
@@ -607,19 +681,45 @@
       color: #4a3525;
     }
 
-    /* ---------- Install ---------- */
+    /* ---------- Install & Quick Start ---------- */
     .install {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 24px;
       margin-bottom: 56px;
     }
 
-    .install p {
+    .guide-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .guide-steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
       font-size: 0.92rem;
       color: var(--muted);
-      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
     }
 
     pre {
@@ -675,7 +775,7 @@
 </head>
 <body>
 
-  <!-- LOGO SVG ĐỐI XỨNG CHUẨN THEO HÌNH PERFORMANCE.PNG -->
+  <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <clipPath id="gauge-band-clip">
@@ -713,7 +813,6 @@
       </clipPath>
 
       <g id="onedash-logo">
-        <!-- 1. VÒNG CUNG ĐỒNG HỒ 3 MÀU -->
         <g clip-path="url(#gauge-band-clip)">
           <path d="M 256 256 L 0 256 L 0 -4 L 106 -4 Z" fill="#ff3434" />
           <path d="M 256 256 L 106 -4 L 406 -4 Z" fill="#4cb0ff" />
@@ -731,7 +830,6 @@
           </g>
         </g>
 
-        <!-- 2. BÁNH RĂNG VÀNG NỬA DƯỚI -->
         <g mask="url(#gear-silhouette-mask)">
           <rect x="0" y="236" width="512" height="276" fill="#efa908" />
           <g transform="translate(15 -3)">
@@ -739,19 +837,16 @@
           </g>
         </g>
 
-        <!-- 3. BÁN NGUYỆT XANH BÊN TRONG -->
         <g clip-path="url(#semi-clip)">
           <rect x="174" y="268" width="164" height="84" fill="#2b8ef5" />
           <path d="M 190 268 A 82 82 0 0 0 354 268 Z" fill="#4fb2fc" />
         </g>
 
-        <!-- 4. KIM ĐỒNG HỒ 2 MẶT VÁT -->
         <g transform="translate(256 268) rotate(-45)">
           <path d="M 0 0 L 14 -10 L 14 -116 L 0 -142 Z" fill="#4f5d8c" />
           <path d="M 0 0 L -14 -10 L -14 -116 L 0 -142 Z" fill="#3a466e" />
         </g>
 
-        <!-- 5. TRỤC ĐỎ Ở GIỮA -->
         <g clip-path="url(#pivot-clip)">
           <circle cx="256" cy="268" r="24" fill="#d91b1b" />
           <circle cx="261" cy="265" r="22" fill="#ff3434" />
@@ -775,37 +870,59 @@
         <div class="nav-links">
           <a href="#features" data-i18n="nav_features">Features</a>
           <a href="#preview" data-i18n="nav_preview">Preview</a>
-          <a href="#install" data-i18n="nav_install">Install</a>
+          <a href="#install" data-i18n="nav_install">Guide</a>
           <a href="https://github.com/NguyenThanhDat2004/OneDash">GitHub</a>
           <a href="https://ko-fi.com/A0A72B59US" data-i18n="nav_support">Support</a>
         </div>
 
-        <!-- Nút chuyển ngôn ngữ: Anh / Việt / Nga -->
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button class="lang-btn active" type="button" data-lang="en" title="English" aria-label="English">
-            <svg viewBox="0 0 60 40" aria-hidden="true">
-              <rect width="60" height="40" fill="#012169"/>
-              <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
-              <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
-              <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
-              <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+        <!-- Dropdown chuyển ngôn ngữ: Anh / Việt / Nga -->
+        <div class="lang-dropdown" id="langDropdown">
+          <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language switcher">
+            <span class="lang-flag" id="langCurrentFlag"></span>
+            <span class="lang-code" id="langCurrentCode">EN</span>
+            <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
             </svg>
           </button>
 
-          <button class="lang-btn" type="button" data-lang="vi" title="Tiếng Việt" aria-label="Tiếng Việt">
-            <svg viewBox="0 0 60 40" aria-hidden="true">
-              <rect width="60" height="40" fill="#da251d"/>
-              <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
-            </svg>
-          </button>
+          <div class="lang-menu" id="langMenu" role="listbox" aria-label="Select language">
+            <button class="lang-option active" type="button" role="option" aria-selected="true" data-lang="en" data-code="EN">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="40" fill="#012169"/>
+                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
+                  <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+                  <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
+                  <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+                </svg>
+              </span>
+              <span class="lang-name">English</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
 
-          <button class="lang-btn" type="button" data-lang="ru" title="Русский" aria-label="Русский">
-            <svg viewBox="0 0 60 40" aria-hidden="true">
-              <rect width="60" height="13.34" y="0" fill="#ffffff"/>
-              <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
-              <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
-            </svg>
-          </button>
+            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="vi" data-code="VI">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="40" fill="#da251d"/>
+                  <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
+                </svg>
+              </span>
+              <span class="lang-name">Tiếng Việt</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
+
+            <button class="lang-option" type="button" role="option" aria-selected="false" data-lang="ru" data-code="RU">
+              <span class="lang-flag">
+                <svg viewBox="0 0 60 40" aria-hidden="true">
+                  <rect width="60" height="13.34" y="0" fill="#ffffff"/>
+                  <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
+                  <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
+                </svg>
+              </span>
+              <span class="lang-name">Русский</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
         </div>
       </div>
     </nav>
@@ -817,8 +934,8 @@
         <div class="pills">
           <span class="pill">v1.1.2</span>
           <span class="pill">macOS 14.0+</span>
-          <span class="pill">Swift 6 + Obj-C</span>
-          <span class="pill">MIT License</span>
+          <span class="pill" data-i18n="pill_light">Lightweight</span>
+          <span class="pill" data-i18n="pill_free">Free to Use</span>
         </div>
 
         <div class="hero-logo-row">
@@ -829,13 +946,13 @@
           </span>
           <div>
             <div class="app-title" style="font-size: 1.05rem;">OneDash</div>
-            <div class="hero-logo-caption" data-i18n="hero_caption">Native macOS Menu Bar Utility</div>
+            <div class="hero-logo-caption" data-i18n="hero_caption">macOS Menu Bar Utility</div>
           </div>
         </div>
 
         <h1 data-i18n="hero_title">Your macOS menu bar, refined.</h1>
         <p class="subtitle" data-i18n="hero_subtitle">
-          A lightweight, open-source macOS menu bar utility — combining real-time system monitoring, keyboard cleaning lock, window management, quick mirror, and clipboard history in one clean panel.
+          A lightweight macOS menu bar utility that brings everyday tools together — real-time system monitoring, keyboard cleaning lock, window snapping, quick camera mirror, and clipboard history in one clean panel.
         </p>
 
         <div class="cta-group">
@@ -843,13 +960,13 @@
             Download Latest Release
           </a>
           <a class="btn btn-secondary" href="https://github.com/NguyenThanhDat2004/OneDash" data-i18n="btn_github">
-            View on GitHub
+            View Releases on GitHub
           </a>
         </div>
-        <div class="meta-note" data-i18n="meta_note">Free &amp; open source · Minimal CPU overhead · Native SwiftUI &amp; AppKit</div>
+        <div class="meta-note" data-i18n="meta_note">Free to use · Low resource usage · Built for macOS</div>
       </div>
 
-      <!-- Mockup đầy đủ tính năng -->
+      <!-- Mockup tương tác -->
       <div class="panel" aria-label="OneDash Menu Bar Panel Preview">
         <div class="panel-head">
           <div class="panel-app">
@@ -876,7 +993,7 @@
               </svg>
               <span data-i18n="panel_monitor">System Monitor</span>
             </div>
-            <span class="card-meta">Mach / BSD</span>
+            <span class="card-meta" data-i18n="panel_live">Live</span>
           </div>
 
           <div class="stats">
@@ -991,7 +1108,7 @@
                 <div class="row-title">
                   <span data-i18n="panel_clip">Clipboard History</span> <span class="badge">12</span>
                 </div>
-                <div class="row-sub" data-i18n="panel_clip_sub">Text-first history &amp; quick popup</div>
+                <div class="row-sub" data-i18n="panel_clip_sub">Recent items &amp; quick popup</div>
               </div>
             </div>
             <span class="chevron" aria-hidden="true">&rsaquo;</span>
@@ -1005,47 +1122,64 @@
       <div class="features-grid">
         <div class="feature-card">
           <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
-          <p data-i18n="f1_desc">Live CPU, RAM, and Disk telemetry via Mach/BSD APIs with 32-bit tick wraparound protection and clear visual bars.</p>
+          <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.</p>
+          <p class="how-to" data-i18n-html="f1_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.</p>
         </div>
 
         <div class="feature-card">
           <h3 data-i18n="f2_title">Quick Mirror</h3>
-          <p data-i18n="f2_desc">One-click instant camera preview straight from the menu bar — convenient for a quick check before joining meetings.</p>
+          <p data-i18n="f2_desc">Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.</p>
+          <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.</p>
         </div>
 
         <div class="feature-card">
           <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
-          <p data-i18n-html="f3_desc">Hardware-level physical keyboard lock using <code>CGEventTap</code> in Objective-C so you can safely wipe down your MacBook keyboard.</p>
+          <p data-i18n="f3_desc">Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.</p>
+          <p class="how-to" data-i18n-html="f3_use"><strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.</p>
         </div>
 
         <div class="feature-card">
           <h3 data-i18n="f4_title">Window Management</h3>
-          <p data-i18n-html="f4_desc">Pixel-snapped layouts for the frontmost window with 4 modes: <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, and <strong>Right</strong>.</p>
+          <p data-i18n="f4_desc">Organize your workspace faster by snapping the active window into clean, balanced positions on screen.</p>
+          <p class="how-to" data-i18n-html="f4_use"><strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.</p>
         </div>
 
         <div class="feature-card">
           <h3><span data-i18n="f5_title">Clipboard History</span> <span class="tag">v1.1.2</span></h3>
-          <p data-i18n="f5_desc">Text-first history with Levenshtein similarity deduplication, item count badge, and instant popup preview.</p>
+          <p data-i18n="f5_desc">Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.</p>
+          <p class="how-to" data-i18n-html="f5_use"><strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.</p>
         </div>
 
         <div class="feature-card">
-          <h3 data-i18n="f6_title">Native Liquid Glass UI</h3>
-          <p data-i18n-html="f6_desc">Custom borderless <code>NSPanel</code> adapting with <code>.glassEffect(.clear)</code> on macOS 26+ and clean translucency on macOS 14–15.</p>
+          <h3 data-i18n="f6_title">Clean Floating Panel</h3>
+          <p data-i18n="f6_desc">A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.</p>
+          <p class="how-to" data-i18n-html="f6_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.</p>
         </div>
       </div>
     </section>
 
     <section id="install" class="install">
-      <h2 data-i18n="install_heading">Quick Installation</h2>
-      <p data-i18n-html="install_desc">
-        Download <code>OneDash-v1.1.2.dmg</code> from GitHub Releases and move <strong>OneDash.app</strong> into <code>/Applications</code>. If macOS Gatekeeper flags the unsigned build on first launch, run:
-      </p>
+      <h2 data-i18n="install_heading">Installation &amp; Quick Start</h2>
+      <ol class="guide-steps">
+        <li>
+          <span class="step-num">1</span>
+          <span data-i18n-html="install_step1">Download <code>OneDash-v1.1.2.dmg</code> from Releases, open it, and drag <strong>OneDash.app</strong> into your <code>/Applications</code> folder.</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span data-i18n-html="install_step2">Launch OneDash. If macOS displays a warning because the app is downloaded outside the App Store, open Terminal and run the command below once:</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span data-i18n-html="install_step3">Open <strong>System Settings → Privacy &amp; Security</strong> and allow <strong>Accessibility</strong> (for Clean Mode &amp; Window Management) and <strong>Camera</strong> (for Quick Mirror).</span>
+        </li>
+      </ol>
       <pre>xattr -dr com.apple.quarantine /Applications/OneDash.app
 open /Applications/OneDash.app</pre>
     </section>
 
     <footer>
-      <span data-i18n-html="footer_copy">MIT License &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+</span>
+      <span data-i18n-html="footer_copy">&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+</span>
       <span>
         <a href="https://github.com/NguyenThanhDat2004/OneDash/issues" data-i18n="footer_issue">Report an Issue</a> ·
         <a href="https://ko-fi.com/A0A72B59US" data-i18n="footer_coffee">Buy me a coffee</a>
@@ -1056,18 +1190,22 @@ open /Applications/OneDash.app</pre>
   <script>
     const translations = {
       en: {
+        page_title: 'OneDash — Native macOS Menu Bar Utility',
         nav_features: 'Features',
         nav_preview: 'Preview',
-        nav_install: 'Install',
+        nav_install: 'Guide',
         nav_support: 'Support',
-        hero_caption: 'Native macOS Menu Bar Utility',
+        pill_light: 'Lightweight',
+        pill_free: 'Free to Use',
+        hero_caption: 'macOS Menu Bar Utility',
         hero_title: 'Your macOS menu bar, refined.',
-        hero_subtitle: 'A lightweight, open-source macOS menu bar utility — combining real-time system monitoring, keyboard cleaning lock, window management, quick mirror, and clipboard history in one clean panel.',
+        hero_subtitle: 'A lightweight macOS menu bar utility that brings everyday tools together — real-time system monitoring, keyboard cleaning lock, window snapping, quick camera mirror, and clipboard history in one clean panel.',
         btn_download: 'Download Latest Release',
-        btn_github: 'View on GitHub',
-        meta_note: 'Free & open source · Minimal CPU overhead · Native SwiftUI & AppKit',
+        btn_github: 'View Releases on GitHub',
+        meta_note: 'Free to use · Low resource usage · Built for macOS',
         panel_sub: 'System Tools',
         panel_monitor: 'System Monitor',
+        panel_live: 'Live',
         panel_mirror: 'Quick Mirror',
         mirror_idle: 'Click to Start',
         mirror_active: 'Camera preview active',
@@ -1079,39 +1217,51 @@ open /Applications/OneDash.app</pre>
         win_max: 'Max',
         win_right: 'Right',
         panel_clip: 'Clipboard History',
-        panel_clip_sub: 'Text-first history & quick popup',
+        panel_clip_sub: 'Recent items & quick popup',
         features_heading: 'Everything you need in one panel',
         f1_title: 'Real-Time System Monitor',
-        f1_desc: 'Live CPU, RAM, and Disk telemetry via Mach/BSD APIs with 32-bit tick wraparound protection and clear visual bars.',
+        f1_desc: "Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.",
+        f1_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.',
         f2_title: 'Quick Mirror',
-        f2_desc: 'One-click instant camera preview straight from the menu bar — convenient for a quick check before joining meetings.',
+        f2_desc: 'Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.',
+        f2_use: '<strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.',
         f3_title: 'Clean Mode (Keyboard Lock)',
-        f3_desc: 'Hardware-level physical keyboard lock using <code>CGEventTap</code> in Objective-C so you can safely wipe down your MacBook keyboard.',
+        f3_desc: 'Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.',
+        f3_use: '<strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.',
         f4_title: 'Window Management',
-        f4_desc: 'Pixel-snapped layouts for the frontmost window with 4 modes: <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, and <strong>Right</strong>.',
+        f4_desc: 'Organize your workspace faster by snapping the active window into clean, balanced positions on screen.',
+        f4_use: '<strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.',
         f5_title: 'Clipboard History',
-        f5_desc: 'Text-first history with Levenshtein similarity deduplication, item count badge, and instant popup preview.',
-        f6_title: 'Native Liquid Glass UI',
-        f6_desc: 'Custom borderless <code>NSPanel</code> adapting with <code>.glassEffect(.clear)</code> on macOS 26+ and clean translucency on macOS 14–15.',
-        install_heading: 'Quick Installation',
-        install_desc: 'Download <code>OneDash-v1.1.2.dmg</code> from GitHub Releases and move <strong>OneDash.app</strong> into <code>/Applications</code>. If macOS Gatekeeper flags the unsigned build on first launch, run:',
-        footer_copy: 'MIT License &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
+        f5_desc: 'Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.',
+        f5_use: '<strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.',
+        f6_title: 'Clean Floating Panel',
+        f6_desc: 'A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.',
+        f6_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.',
+        install_heading: 'Installation & Quick Start',
+        install_step1: 'Download <code>OneDash-v1.1.2.dmg</code> from Releases, open it, and drag <strong>OneDash.app</strong> into your <code>/Applications</code> folder.',
+        install_step2: 'Launch OneDash. If macOS displays a warning because the app is downloaded outside the App Store, open Terminal and run the command below once:',
+        install_step3: 'Open <strong>System Settings → Privacy &amp; Security</strong> and allow <strong>Accessibility</strong> (for Clean Mode &amp; Window Management) and <strong>Camera</strong> (for Quick Mirror).',
+        footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
         footer_issue: 'Report an Issue',
         footer_coffee: 'Buy me a coffee'
       },
       vi: {
+        page_title: 'OneDash — Tiện ích Menu Bar cho macOS',
         nav_features: 'Tính năng',
         nav_preview: 'Xem trước',
-        nav_install: 'Cài đặt',
+        nav_install: 'Hướng dẫn',
         nav_support: 'Ủng hộ',
-        hero_caption: 'Tiện ích Menu Bar gốc cho macOS',
+        pill_light: 'Gọn nhẹ',
+        pill_free: 'Miễn phí',
+        hero_caption: 'Tiện ích Menu Bar cho macOS',
         hero_title: 'Thanh menu bar macOS, gọn gàng hơn.',
-        hero_subtitle: 'Một tiện ích menu bar gọn nhẹ, mã nguồn mở dành cho macOS — kết hợp theo dõi hệ thống thời gian thực, khóa bàn phím khi vệ sinh máy, quản lý cửa sổ, xem camera nhanh và lịch sử clipboard trong cùng một bảng điều khiển.',
+        hero_subtitle: 'Tiện ích menu bar gọn nhẹ giúp gom các công cụ dùng hằng ngày vào một nơi — theo dõi hiệu năng máy theo thời gian thực, khóa bàn phím khi vệ sinh, sắp xếp cửa sổ, soi camera nhanh và lưu lịch sử clipboard.',
         btn_download: 'Tải bản phát hành mới nhất',
-        btn_github: 'Xem trên GitHub',
-        meta_note: 'Miễn phí & mã nguồn mở · Tối ưu nhẹ CPU · Thuần SwiftUI & AppKit',
+        btn_github: 'Xem bản tải trên GitHub',
+        meta_note: 'Miễn phí · Chạy nhẹ nhàng · Thiết kế dành riêng cho macOS',
         panel_sub: 'Công cụ hệ thống',
         panel_monitor: 'Giám sát hệ thống',
+        panel_live: 'Trực tiếp',
         panel_mirror: 'Gương nhanh',
         mirror_idle: 'Nhấn để mở camera',
         mirror_active: 'Đang bật xem trước camera',
@@ -1123,39 +1273,51 @@ open /Applications/OneDash.app</pre>
         win_max: 'Đầy',
         win_right: 'Phải',
         panel_clip: 'Lịch sử Clipboard',
-        panel_clip_sub: 'Ưu tiên văn bản & popup nhanh',
+        panel_clip_sub: 'Các mục gần đây & xem nhanh',
         features_heading: 'Mọi công cụ cần thiết trong một bảng',
         f1_title: 'Giám sát hệ thống thời gian thực',
-        f1_desc: 'Theo dõi trực tiếp CPU, RAM và Ổ đĩa qua Mach/BSD API với cơ chế chống tràn bộ đếm 32-bit và thanh hiển thị trực quan.',
+        f1_desc: 'Theo dõi trực tiếp mức sử dụng CPU, bộ nhớ RAM và dung lượng ổ đĩa của máy Mac qua các thanh hiển thị trực quan, dễ nhìn.',
+        f1_use: '<strong>Cách dùng:</strong> Nhấn vào biểu tượng OneDash trên thanh menu bar bất kỳ lúc nào để xem nhanh tình trạng máy ngay ở đầu bảng.',
         f2_title: 'Quick Mirror (Soi camera nhanh)',
-        f2_desc: 'Mở xem trước camera ngay trên thanh menu bar chỉ với một cú nhấp — tiện lợi để kiểm tra nhanh trước cuộc họp.',
+        f2_desc: 'Kiểm tra nhanh góc quay trước khi vào cuộc họp trực tuyến ngay trên thanh menu bar mà không cần mở ứng dụng nặng.',
+        f2_use: '<strong>Cách dùng:</strong> Nhấn nút Play cạnh mục Quick Mirror để mở xem trước, nhấn lại để tắt. Cấp quyền Camera ở lần dùng đầu tiên.',
         f3_title: 'Clean Mode (Khóa bàn phím)',
-        f3_desc: 'Khóa bàn phím vật lý ở mức phần cứng bằng <code>CGEventTap</code> viết bằng Objective-C giúp bạn lau chùi bàn phím MacBook an toàn.',
+        f3_desc: 'Tạm khóa bàn phím vật lý để bạn thoải mái lau bụi, vệ sinh MacBook mà không lo bấm nhầm phím tắt hay nhảy nhạc.',
+        f3_use: '<strong>Cách dùng:</strong> Gạt công tắc Clean Mode sang bật trước khi lau phím. Khi vệ sinh xong, nhấn biểu tượng OneDash trên thanh menu bar để mở khóa.',
         f4_title: 'Quản lý cửa sổ',
-        f4_desc: 'Căn chỉnh cửa sổ đang mở chuẩn từng pixel với 4 bố cục: <strong>Trái</strong>, <strong>Giữa</strong>, <strong>Toàn màn hình</strong> và <strong>Phải</strong>.',
+        f4_desc: 'Sắp xếp không gian làm việc gọn gàng hơn chỉ bằng một chạm với 4 bố cục căn chỉnh cửa sổ sẵn có.',
+        f4_use: '<strong>Cách dùng:</strong> Chọn cửa sổ cần sắp xếp, mở OneDash rồi nhấn <strong>Trái</strong>, <strong>Giữa</strong>, <strong>Đầy</strong> hoặc <strong>Phải</strong>.',
         f5_title: 'Lịch sử Clipboard',
-        f5_desc: 'Lưu trữ ưu tiên văn bản với thuật toán lọc trùng Levenshtein, bộ đếm mục và popup xem nhanh.',
-        f6_title: 'Giao diện Liquid Glass gốc',
-        f6_desc: 'Dùng <code>NSPanel</code> không viền tùy biến, tự thích ứng với <code>.glassEffect(.clear)</code> trên macOS 26+ và trong suốt gọn nhẹ trên macOS 14–15.',
-        install_heading: 'Cài đặt nhanh',
-        install_desc: 'Tải <code>OneDash-v1.1.2.dmg</code> từ GitHub Releases và kéo <strong>OneDash.app</strong> vào thư mục <code>/Applications</code>. Nếu macOS Gatekeeper chặn bản chưa ký ở lần mở đầu, chạy lệnh:',
-        footer_copy: 'Giấy phép MIT &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
+        f5_desc: 'Lưu lại các nội dung bạn vừa sao chép một cách gọn gàng, tự động hạn chế các mục trùng lặp để dễ tìm lại khi cần.',
+        f5_use: '<strong>Cách dùng:</strong> Sao chép nội dung như bình thường. Nhấn vào dòng Lịch sử Clipboard để mở danh sách, chọn sao chép lại hoặc xóa bớt.',
+        f6_title: 'Bảng điều khiển nổi gọn gàng',
+        f6_desc: 'Thiết kế nổi trong suốt hài hòa với macOS, giúp mọi tiện ích hằng ngày luôn sẵn sàng chỉ sau một cú nhấp chuột.',
+        f6_use: '<strong>Cách dùng:</strong> Nhấn biểu tượng OneDash trên menu bar để mở ở bất kỳ đâu. Nhấn ra ngoài bảng hoặc bấm phím <code>Esc</code> để đóng nhanh.',
+        install_heading: 'Hướng dẫn cài đặt & bắt đầu nhanh',
+        install_step1: 'Tải file <code>OneDash-v1.1.2.dmg</code> từ trang Releases, mở file và kéo <strong>OneDash.app</strong> vào thư mục <code>/Applications</code>.',
+        install_step2: 'Mở OneDash. Nếu macOS hiện cảnh báo ứng dụng tải ngoài App Store, mở Terminal và chạy lệnh bên dưới một lần:',
+        install_step3: 'Vào <strong>Cài đặt hệ thống (System Settings) → Quyền riêng tư &amp; Bảo mật</strong>, bật quyền <strong>Trợ năng (Accessibility)</strong> cho Clean Mode / Quản lý cửa sổ và quyền <strong>Camera</strong> cho Quick Mirror.',
+        footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
         footer_issue: 'Báo lỗi',
         footer_coffee: 'Mua cho tôi một ly cà phê'
       },
       ru: {
+        page_title: 'OneDash — Утилита для строки меню macOS',
         nav_features: 'Функции',
         nav_preview: 'Обзор',
-        nav_install: 'Установка',
+        nav_install: 'Инструкция',
         nav_support: 'Поддержать',
-        hero_caption: 'Нативная утилита для строки меню macOS',
+        pill_light: 'Лёгкая',
+        pill_free: 'Бесплатно',
+        hero_caption: 'Утилита для строки меню macOS',
         hero_title: 'Строка меню macOS — ничего лишнего.',
-        hero_subtitle: 'Лёгкая утилита с открытым исходным кодом для строки меню macOS: мониторинг системы в реальном времени, блокировка клавиатуры для чистки, управление окнами, быстрое зеркало и история буфера обмена в одной панели.',
+        hero_subtitle: 'Лёгкая утилита для строки меню macOS, объединяющая повседневные инструменты: мониторинг системы в реальном времени, блокировку клавиатуры для чистки, управление окнами, быстрое зеркало и историю буфера обмена.',
         btn_download: 'Скачать последний релиз',
-        btn_github: 'Открыть на GitHub',
-        meta_note: 'Бесплатно и Open Source · Минимальная нагрузка на CPU · Нативные SwiftUI и AppKit',
+        btn_github: 'Страница загрузок GitHub',
+        meta_note: 'Бесплатно · Минимум ресурсов · Создано для macOS',
         panel_sub: 'Системные утилиты',
         panel_monitor: 'Монитор системы',
+        panel_live: 'Онлайн',
         panel_mirror: 'Быстрое зеркало',
         mirror_idle: 'Нажмите для запуска',
         mirror_active: 'Предпросмотр камеры активен',
@@ -1167,23 +1329,31 @@ open /Applications/OneDash.app</pre>
         win_max: 'Макс.',
         win_right: 'Справа',
         panel_clip: 'Буфер обмена',
-        panel_clip_sub: 'Текстовая история и быстрый просмотр',
+        panel_clip_sub: 'Недавние записи и быстрый просмотр',
         features_heading: 'Всё необходимое в одной панели',
-        f1_title: 'Мониторинг в реальном времени',
-        f1_desc: 'Телеметрия CPU, RAM и диска через низкоуровневые API Mach/BSD с защитой от переполнения 32-битных счётчиков.',
+        f1_title: 'Мониторинг системы в реальном времени',
+        f1_desc: 'Отслеживайте загрузку процессора (CPU), памяти (RAM) и свободное место на диске по наглядным шкалам.',
+        f1_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню, чтобы сразу увидеть текущие показатели в верхней части панели.',
         f2_title: 'Быстрое зеркало (Quick Mirror)',
-        f2_desc: 'Мгновенный предпросмотр камеры в один клик прямо из строки меню — удобно перед созвонами.',
+        f2_desc: 'Быстро проверьте камеру и внешний вид перед онлайн-встречей прямо из строки меню без запуска тяжёлых программ.',
+        f2_use: '<strong>Как пользоваться:</strong> Нажмите кнопку запуска рядом с «Быстрое зеркало», чтобы открыть предпросмотр, и нажмите снова, чтобы выключить. При первом запуске разрешите доступ к камере.',
         f3_title: 'Режим чистки (блокировка клавиатуры)',
-        f3_desc: 'Аппаратная блокировка физической клавиатуры через <code>CGEventTap</code> на Objective-C, чтобы безопасно протирать MacBook.',
+        f3_desc: 'Временно блокирует встроенную клавиатуру MacBook, чтобы спокойно протереть её от пыли без случайных нажатий и переключения музыки.',
+        f3_use: '<strong>Как пользоваться:</strong> Включите переключатель «Режим чистки» перед уборкой. По завершении нажмите на значок OneDash в строке меню, чтобы разблокировать.',
         f4_title: 'Управление окнами',
-        f4_desc: 'Точное размещение активного окна в 4 режимах: <strong>Слева</strong>, <strong>По центру</strong>, <strong>На весь экран</strong> и <strong>Справа</strong>.',
+        f4_desc: 'Упорядочивайте рабочее пространство быстрее, мгновенно располагая активное окно в нужном месте экрана.',
+        f4_use: '<strong>Как пользоваться:</strong> Выберите нужное окно, откройте OneDash и нажмите <strong>Слева</strong>, <strong>Центр</strong>, <strong>Макс.</strong> или <strong>Справа</strong>.',
         f5_title: 'История буфера обмена',
-        f5_desc: 'Текстовая история с дедупликацией по расстоянию Левенштейна, счётчиком записей и быстрым всплывающим окном.',
-        f6_title: 'Нативный интерфейс Liquid Glass',
-        f6_desc: 'Кастомная безрамочная <code>NSPanel</code> с нативным <code>.glassEffect(.clear)</code> в macOS 26+ и аккуратной полупрозрачностью в macOS 14–15.',
-        install_heading: 'Быстрая установка',
-        install_desc: 'Скачайте <code>OneDash-v1.1.2.dmg</code> со страницы GitHub Releases и перенесите <strong>OneDash.app</strong> в <code>/Applications</code>. Если macOS Gatekeeper блокирует неподписанную сборку при первом запуске, выполните:',
-        footer_copy: 'Лицензия MIT &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
+        f5_desc: 'Сохраняет недавно скопированные фрагменты в одном месте и автоматически убирает повторяющиеся записи.',
+        f5_use: '<strong>Как пользоваться:</strong> Копируйте текст как обычно. Нажмите на строку «Буфер обмена», чтобы открыть список, повторно скопировать запись или очистить историю.',
+        f6_title: 'Удобная всплывающая панель',
+        f6_desc: 'Аккуратная полупрозрачная панель гармонично вписывается в macOS, чтобы повседневные инструменты всегда были под рукой.',
+        f6_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню для быстрого открытия. Чтобы закрыть панель, щёлкните вне её или нажмите <code>Esc</code>.',
+        install_heading: 'Установка и быстрый старт',
+        install_step1: 'Скачайте <code>OneDash-v1.1.2.dmg</code> со страницы релизов, откройте файл и перенесите <strong>OneDash.app</strong> в папку <code>/Applications</code>.',
+        install_step2: 'Запустите OneDash. Если macOS покажет предупреждение о приложении не из App Store, откройте Терминал и выполните команду ниже один раз:',
+        install_step3: 'Откройте <strong>Системные настройки → Конфиденциальность и безопасность</strong> и разрешите <strong>Универсальный доступ</strong> (для режима чистки и окон) и <strong>Камеру</strong> (для быстрого зеркала).',
+        footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
         footer_issue: 'Сообщить об ошибке',
         footer_coffee: 'Угостить кофе'
       }
@@ -1192,15 +1362,28 @@ open /Applications/OneDash.app</pre>
     let currentLang = localStorage.getItem('onedash_lang') || 'en';
     if (!translations[currentLang]) currentLang = 'en';
 
+    const langDropdown = document.getElementById('langDropdown');
+    const langTrigger = document.getElementById('langTrigger');
+    const langCurrentFlag = document.getElementById('langCurrentFlag');
+    const langCurrentCode = document.getElementById('langCurrentCode');
+    const langOptions = document.querySelectorAll('.lang-option');
+
     const mirrorBtn = document.getElementById('mirrorBtn');
     const mirrorSub = document.getElementById('mirrorSub');
     let mirrorOn = false;
+
+    function closeLangMenu() {
+      langDropdown.classList.remove('open');
+      langTrigger.setAttribute('aria-expanded', 'false');
+    }
 
     function applyLanguage(lang) {
       currentLang = lang;
       localStorage.setItem('onedash_lang', lang);
       document.documentElement.lang = lang;
       const dict = translations[lang];
+
+      if (dict.page_title) document.title = dict.page_title;
 
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
@@ -1214,13 +1397,38 @@ open /Applications/OneDash.app</pre>
 
       mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
 
-      document.querySelectorAll('.lang-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
+      langOptions.forEach((opt) => {
+        const isActive = opt.dataset.lang === lang;
+        opt.classList.toggle('active', isActive);
+        opt.setAttribute('aria-selected', String(isActive));
+        if (isActive) {
+          langCurrentFlag.innerHTML = opt.querySelector('.lang-flag').innerHTML;
+          langCurrentCode.textContent = opt.dataset.code;
+        }
       });
     }
 
-    document.querySelectorAll('.lang-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    langTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !langDropdown.classList.contains('open');
+      langDropdown.classList.toggle('open', willOpen);
+      langTrigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    langOptions.forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyLanguage(opt.dataset.lang);
+        closeLangMenu();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) closeLangMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLangMenu();
     });
 
     const cleanToggle = document.getElementById('cleanToggle');
