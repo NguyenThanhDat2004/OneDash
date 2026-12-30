@@ -85,6 +85,7 @@
       border-radius: 22%;
       overflow: hidden;
       flex-shrink: 0;
+      padding: 7%;
       box-shadow: 0 2px 6px rgba(43, 33, 26, 0.08);
     }
 
@@ -120,14 +121,21 @@
     }
 
     .brand .logo-box {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
     }
 
     .nav-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 22px;
+      gap: 20px;
       align-items: center;
     }
 
@@ -138,6 +146,51 @@
     }
 
     .nav-links a:hover { color: var(--text); }
+
+    /* ---------- Language Switcher ---------- */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      opacity: 1;
+      background: var(--surface);
+    }
+
+    .lang-btn.active {
+      opacity: 1;
+      background: var(--surface);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(43, 33, 26, 0.08);
+    }
+
+    .lang-btn svg {
+      width: 20px;
+      height: 14px;
+      border-radius: 2px;
+      display: block;
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+    }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -610,7 +663,8 @@
         padding: 36px 0 44px;
       }
       .nav { flex-wrap: wrap; }
-      .nav-links { gap: 16px; }
+      .nav-right { gap: 14px; }
+      .nav-links { gap: 14px; }
     }
 
     @media (max-width: 480px) {
@@ -621,115 +675,100 @@
 </head>
 <body>
 
-  <!-- LOGO SVG ĐỐI XỨNG CHUẨN THEO ẢNH GỐC -->
+  <!-- LOGO SVG ĐỐI XỨNG CHUẨN THEO HÌNH PERFORMANCE.PNG -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Clip vòng cung đồng hồ phía trên -->
+      <!-- Clip vòng cung đồng hồ phía trên (tâm 256,256; R_out=240; R_in=148; cắt đáy y=212) -->
       <clipPath id="gauge-band-clip">
-        <path d="M 27.3 188 A 238 238 0 0 1 484.7 188 L 397.4 188 A 156 156 0 0 0 114.6 188 Z" />
+        <path d="M 20.07 212 A 240 240 0 0 1 491.93 212 L 397.31 212 A 148 148 0 0 0 114.69 212 Z" />
       </clipPath>
 
-      <!-- Clip thân bánh răng (từ ngang y=236 trở xuống) -->
-      <clipPath id="gear-body-clip">
-        <rect x="0" y="236" width="512" height="276" />
-      </clipPath>
+      <!-- 1 răng chuẩn (hướng thẳng xuống, tâm tại 0,0) -->
+      <path id="gear-tooth-unit" d="M -47 178 L -34 242 L 34 242 L 47 178 Z" />
 
-      <!-- 1 bánh răng đơn (hướng thẳng xuống) -->
-      <g id="gear-tooth">
-        <path d="M 208 418 L 220 486 Q 223 498 235 498 L 277 498 Q 289 498 292 486 L 304 418 Z" />
+      <!-- Khối bánh răng 8 răng nửa dưới (góc -90, -45, 0, 45, 90 độ) -->
+      <g id="gear-solid">
+        <g transform="translate(256 256)">
+          <use href="#gear-tooth-unit" transform="rotate(-90)" />
+          <use href="#gear-tooth-unit" transform="rotate(-45)" />
+          <use href="#gear-tooth-unit" />
+          <use href="#gear-tooth-unit" transform="rotate(45)" />
+          <use href="#gear-tooth-unit" transform="rotate(90)" />
+          <circle cx="0" cy="0" r="194" />
+        </g>
       </g>
 
-      <!-- Logo hoàn chỉnh -->
+      <!-- Mask cắt ngang y>=236 và khoét lỗ tròn giữa r=138 -->
+      <mask id="gear-cut-mask">
+        <rect x="0" y="236" width="512" height="276" fill="#ffffff" />
+        <circle cx="256" cy="256" r="138" fill="#000000" />
+      </mask>
+
+      <!-- Mask silhouette bánh răng để tạo bóng cạnh trái sắc nét -->
+      <mask id="gear-silhouette-mask">
+        <use href="#gear-solid" fill="#ffffff" mask="url(#gear-cut-mask)" />
+      </mask>
+
+      <!-- Clip bán nguyệt xanh bên trong -->
+      <clipPath id="semi-clip">
+        <path d="M 174 268 A 82 82 0 0 0 338 268 Z" />
+      </clipPath>
+
+      <!-- Clip trục đỏ giữa -->
+      <clipPath id="pivot-clip">
+        <circle cx="256" cy="268" r="24" />
+      </clipPath>
+
+      <!-- Logo OneDash hoàn chỉnh -->
       <g id="onedash-logo">
-        <!-- Nền trắng -->
-        <rect width="512" height="512" rx="104" fill="#ffffff"/>
-
-        <!-- Chân đế xanh xám đậm của vòng cung -->
-        <rect x="26" y="187" width="88" height="25" rx="3" fill="#4c5b89"/>
-        <rect x="398" y="187" width="88" height="25" rx="3" fill="#4c5b89"/>
-
-        <!-- Vòng cung 3 màu (Red / Blue / Green) -->
+        <!-- 1. VÒNG CUNG ĐỒNG HỒ 3 MÀU -->
         <g clip-path="url(#gauge-band-clip)">
-          <!-- Đỏ -->
-          <path d="M 256 254 L 6 182 L 96 49 Z" fill="#f72626"/>
-          <!-- Xanh dương -->
-          <path d="M 256 254 L 96 49 L 180 8 L 332 8 L 416 49 Z" fill="#3da5ff"/>
-          <!-- Xanh lá -->
-          <path d="M 256 254 L 416 49 L 506 182 Z" fill="#17c61b"/>
-        </g>
+          <!-- Đỏ (-90° tới -30°) -->
+          <path d="M 256 256 L 0 256 L 0 -4 L 106 -4 Z" fill="#ff3434" />
+          <!-- Xanh dương (-30° tới +30°) -->
+          <path d="M 256 256 L 106 -4 L 406 -4 Z" fill="#4cb0ff" />
+          <!-- Xanh lá (+30° tới +90°) -->
+          <path d="M 256 256 L 406 -4 L 512 -4 L 512 256 Z" fill="#22c922" />
+          <!-- Chân đế xanh xám đậm ở 2 đầu -->
+          <rect x="0" y="186" width="512" height="26" fill="#535d8a" />
 
-        <!-- Vạch chia trên vòng cung -->
-        <g stroke-width="11" stroke-linecap="round">
-          <!-- Đỏ: 2 vạch -->
-          <line x1="117" y1="171" x2="95" y2="157" stroke="#a31616"/>
-          <line x1="127" y1="148" x2="107" y2="132" stroke="#a31616"/>
-          <!-- Xanh dương: 3 vạch -->
-          <line x1="209" y1="99" x2="201" y2="74" stroke="#1e6ec7"/>
-          <line x1="256" y1="92" x2="256" y2="66" stroke="#1e6ec7"/>
-          <line x1="303" y1="99" x2="311" y2="74" stroke="#1e6ec7"/>
-          <!-- Xanh lá: 2 vạch -->
-          <line x1="385" y1="148" x2="405" y2="132" stroke="#137d16"/>
-          <line x1="395" y1="171" x2="417" y2="157" stroke="#137d16"/>
-        </g>
-
-        <!-- BÁNH RĂNG VÀNG PHÍA DƯỚI -->
-        <!-- 1. Viền bóng đổ (màu vàng đậm #e59f00) -->
-        <g fill="#e59f00">
-          <!-- Bóng dưới 2 cánh ngang -->
-          <rect x="24" y="236" width="114" height="52" rx="6"/>
-          <rect x="374" y="236" width="114" height="52" rx="6"/>
-          <!-- Bóng 5 răng (dịch nhẹ sang trái/dưới để tạo chiều sâu) -->
-          <g transform="translate(256 264)">
-            <use href="#gear-tooth" transform="rotate(-72) translate(-3 3)"/>
-            <use href="#gear-tooth" transform="rotate(-36) translate(-3 3)"/>
-            <use href="#gear-tooth" transform="translate(-3 3)"/>
-            <use href="#gear-tooth" transform="rotate(36) translate(-3 3)"/>
-            <use href="#gear-tooth" transform="rotate(72) translate(-3 3)"/>
-          </g>
-          <!-- Bóng viền trong lòng bánh răng -->
-          <circle cx="256" cy="264" r="136"/>
-        </g>
-
-        <!-- 2. Thân bánh răng chính (màu vàng tươi #f7c21a) -->
-        <g fill="#f7c21a">
-          <!-- 2 cánh ngang trái/phải -->
-          <rect x="24" y="236" width="114" height="46" rx="5"/>
-          <rect x="374" y="236" width="114" height="46" rx="5"/>
-
-          <!-- 5 răng đối xứng -->
-          <g transform="translate(256 264)">
-            <use href="#gear-tooth" transform="rotate(-72)"/>
-            <use href="#gear-tooth" transform="rotate(-36)"/>
-            <use href="#gear-tooth"/>
-            <use href="#gear-tooth" transform="rotate(36)"/>
-            <use href="#gear-tooth" transform="rotate(72)"/>
-          </g>
-
-          <!-- Vành bánh răng -->
-          <g clip-path="url(#gear-body-clip)">
-            <circle cx="256" cy="264" r="172"/>
+          <!-- 7 vạch chia đối xứng -->
+          <g transform="translate(256 256)" stroke-width="11" stroke-linecap="round">
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-62)" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#b80000" transform="rotate(-46)" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#0052b4" transform="rotate(-16)" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#0052b4" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#0052b4" transform="rotate(16)" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#007a14" transform="rotate(46)" />
+            <line x1="0" y1="-142" x2="0" y2="-176" stroke="#007a14" transform="rotate(62)" />
           </g>
         </g>
 
-        <!-- Khoét trắng lòng bánh răng -->
-        <circle cx="256" cy="264" r="120" fill="#ffffff"/>
+        <!-- 2. BÁNH RĂNG VÀNG NỬA DƯỚI (CÓ ĐỔ BÓNG CẠNH TRÁI) -->
+        <g mask="url(#gear-silhouette-mask)">
+          <rect x="0" y="236" width="512" height="276" fill="#efa908" />
+          <g transform="translate(15 -3)">
+            <use href="#gear-solid" fill="#fcc822" />
+          </g>
+        </g>
 
-        <!-- Bán nguyệt xanh bên trong -->
-        <!-- Viền xanh đậm phía dưới -->
-        <path d="M 175 264 A 81 81 0 0 0 337 264 Z" fill="#3395e3"/>
-        <!-- Thân xanh sáng -->
-        <path d="M 180 264 A 75 75 0 0 0 332 264 Z" fill="#4bb2f9"/>
+        <!-- 3. BÁN NGUYỆT XANH BÊN TRONG -->
+        <g clip-path="url(#semi-clip)">
+          <rect x="174" y="268" width="164" height="84" fill="#2b8ef5" />
+          <path d="M 190 268 A 82 82 0 0 0 354 268 Z" fill="#4fb2fc" />
+        </g>
 
-        <!-- Kim đồng hồ -->
-        <!-- Thân kim chính -->
-        <path d="M 256 264 L 146 172 L 163 158 L 274 250 Z" fill="#475885"/>
-        <!-- Mặt vát sáng của kim -->
-        <path d="M 163 158 L 146 172 L 157 181 L 170 169 Z" fill="#6275a6"/>
+        <!-- 4. KIM ĐỒNG HỒ 2 MẶT VÁT -->
+        <g transform="translate(256 268) rotate(-45)">
+          <path d="M 0 0 L 14 -10 L 14 -116 L 0 -142 Z" fill="#4f5d8c" />
+          <path d="M 0 0 L -14 -10 L -14 -116 L 0 -142 Z" fill="#3a466e" />
+        </g>
 
-        <!-- Trục đỏ giữa -->
-        <circle cx="256" cy="264" r="28" fill="#ff2727"/>
-        <!-- Bóng đổ nửa dưới trục đỏ -->
-        <path d="M 228 264 A 28 28 0 0 0 284 264 A 25 25 0 0 1 228 264 Z" fill="#d81e1e"/>
+        <!-- 5. TRỤC ĐỎ Ở GIỮA -->
+        <g clip-path="url(#pivot-clip)">
+          <circle cx="256" cy="268" r="24" fill="#d91b1b" />
+          <circle cx="261" cy="265" r="22" fill="#ff3434" />
+        </g>
       </g>
     </defs>
   </svg>
@@ -744,12 +783,46 @@
         </span>
         <span>OneDash</span>
       </a>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#preview">Preview</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/NguyenThanhDat2004/OneDash">GitHub</a>
-        <a href="https://ko-fi.com/A0A72B59US">Support</a>
+
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#features" data-i18n="nav_features">Features</a>
+          <a href="#preview" data-i18n="nav_preview">Preview</a>
+          <a href="#install" data-i18n="nav_install">Install</a>
+          <a href="https://github.com/NguyenThanhDat2004/OneDash">GitHub</a>
+          <a href="https://ko-fi.com/A0A72B59US" data-i18n="nav_support">Support</a>
+        </div>
+
+        <!-- Nút chuyển ngôn ngữ: Anh / Việt / Nga -->
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <!-- English (UK Flag) -->
+          <button class="lang-btn active" type="button" data-lang="en" title="English" aria-label="English">
+            <svg viewBox="0 0 60 40" aria-hidden="true">
+              <rect width="60" height="40" fill="#012169"/>
+              <path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/>
+              <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+              <path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/>
+              <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/>
+            </svg>
+          </button>
+
+          <!-- Vietnamese (Vietnam Flag) -->
+          <button class="lang-btn" type="button" data-lang="vi" title="Tiếng Việt" aria-label="Tiếng Việt">
+            <svg viewBox="0 0 60 40" aria-hidden="true">
+              <rect width="60" height="40" fill="#da251d"/>
+              <polygon points="30,8 32.9,17 42.4,17 34.7,22.5 37.6,31.5 30,26 22.4,31.5 25.3,22.5 17.6,17 27.1,17" fill="#ffff00"/>
+            </svg>
+          </button>
+
+          <!-- Russian (Russia Flag) -->
+          <button class="lang-btn" type="button" data-lang="ru" title="Русский" aria-label="Русский">
+            <svg viewBox="0 0 60 40" aria-hidden="true">
+              <rect width="60" height="13.34" y="0" fill="#ffffff"/>
+              <rect width="60" height="13.34" y="13.33" fill="#0039a6"/>
+              <rect width="60" height="13.34" y="26.66" fill="#d52b1e"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </nav>
   </header>
@@ -772,26 +845,24 @@
           </span>
           <div>
             <div class="app-title" style="font-size: 1.05rem;">OneDash</div>
-            <div class="hero-logo-caption">Native macOS Menu Bar Utility</div>
+            <div class="hero-logo-caption" data-i18n="hero_caption">Native macOS Menu Bar Utility</div>
           </div>
         </div>
 
-        <h1>Your macOS menu bar, refined.</h1>
-        <p class="subtitle">
-          Một tiện ích menu bar gọn nhẹ, mã nguồn mở dành cho macOS — kết hợp theo dõi
-          hệ thống thời gian thực, khóa bàn phím khi vệ sinh máy, quản lý cửa sổ, xem
-          camera nhanh và lịch sử clipboard trong cùng một bảng điều khiển.
+        <h1 data-i18n="hero_title">Your macOS menu bar, refined.</h1>
+        <p class="subtitle" data-i18n="hero_subtitle">
+          A lightweight, open-source macOS menu bar utility — combining real-time system monitoring, keyboard cleaning lock, window management, quick mirror, and clipboard history in one clean panel.
         </p>
 
         <div class="cta-group">
-          <a class="btn btn-primary" href="https://github.com/NguyenThanhDat2004/OneDash/releases/latest">
+          <a class="btn btn-primary" href="https://github.com/NguyenThanhDat2004/OneDash/releases/latest" data-i18n="btn_download">
             Download Latest Release
           </a>
-          <a class="btn btn-secondary" href="https://github.com/NguyenThanhDat2004/OneDash">
+          <a class="btn btn-secondary" href="https://github.com/NguyenThanhDat2004/OneDash" data-i18n="btn_github">
             View on GitHub
           </a>
         </div>
-        <div class="meta-note">Free &amp; open source · Minimal CPU overhead · Native SwiftUI &amp; AppKit</div>
+        <div class="meta-note" data-i18n="meta_note">Free &amp; open source · Minimal CPU overhead · Native SwiftUI &amp; AppKit</div>
       </div>
 
       <!-- Mockup đầy đủ tính năng -->
@@ -805,7 +876,7 @@
             </span>
             <div>
               <div class="app-title">OneDash</div>
-              <div class="app-sub">System Tools</div>
+              <div class="app-sub" data-i18n="panel_sub">System Tools</div>
             </div>
           </div>
           <span class="version-pill">v1.1.2</span>
@@ -819,7 +890,7 @@
                 <rect x="7" y="7" width="10" height="10" rx="2"/>
                 <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
               </svg>
-              <span>System Monitor</span>
+              <span data-i18n="panel_monitor">System Monitor</span>
             </div>
             <span class="card-meta">Mach / BSD</span>
           </div>
@@ -854,7 +925,7 @@
                 </svg>
               </span>
               <div>
-                <div class="row-title">Quick Mirror</div>
+                <div class="row-title" data-i18n="panel_mirror">Quick Mirror</div>
                 <div class="row-sub" id="mirrorSub">Click to Start</div>
               </div>
             </div>
@@ -877,8 +948,8 @@
                 </svg>
               </span>
               <div>
-                <div class="row-title">Clean Mode</div>
-                <div class="row-sub">Lock keyboard</div>
+                <div class="row-title" data-i18n="panel_clean">Clean Mode</div>
+                <div class="row-sub" data-i18n="panel_clean_sub">Lock keyboard</div>
               </div>
             </div>
             <div class="toggle" id="cleanToggle" role="switch" aria-checked="true" aria-label="Toggle Clean Mode" tabindex="0"></div>
@@ -888,7 +959,7 @@
         <!-- 4. Window Management -->
         <div class="panel-card">
           <div class="card-top" style="margin-bottom: 2px;">
-            <div class="card-title">Window Management</div>
+            <div class="card-title" data-i18n="panel_window">Window Management</div>
           </div>
           <div class="win-grid" role="group" aria-label="Window layouts">
             <button class="win-btn" type="button" data-layout="Left">
@@ -896,28 +967,28 @@
                 <rect x="2" y="2" width="20" height="14" rx="2"/>
                 <rect x="4" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
               </svg>
-              <span>Left</span>
+              <span data-i18n="win_left">Left</span>
             </button>
             <button class="win-btn" type="button" data-layout="Center">
               <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="2" y="2" width="20" height="14" rx="2"/>
                 <rect x="7" y="4" width="10" height="10" fill="currentColor" opacity="0.35"/>
               </svg>
-              <span>Center</span>
+              <span data-i18n="win_center">Center</span>
             </button>
             <button class="win-btn active" type="button" data-layout="Max">
               <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="2" y="2" width="20" height="14" rx="2"/>
                 <rect x="4" y="4" width="16" height="10" fill="currentColor" opacity="0.35"/>
               </svg>
-              <span>Max</span>
+              <span data-i18n="win_max">Max</span>
             </button>
             <button class="win-btn" type="button" data-layout="Right">
               <svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8">
                 <rect x="2" y="2" width="20" height="14" rx="2"/>
                 <rect x="12" y="4" width="8" height="10" fill="currentColor" opacity="0.35"/>
               </svg>
-              <span>Right</span>
+              <span data-i18n="win_right">Right</span>
             </button>
           </div>
         </div>
@@ -934,9 +1005,9 @@
               </span>
               <div>
                 <div class="row-title">
-                  Clipboard History <span class="badge">12</span>
+                  <span data-i18n="panel_clip">Clipboard History</span> <span class="badge">12</span>
                 </div>
-                <div class="row-sub">Text-first history &amp; quick popup</div>
+                <div class="row-sub" data-i18n="panel_clip_sub">Text-first history &amp; quick popup</div>
               </div>
             </div>
             <span class="chevron" aria-hidden="true">&rsaquo;</span>
@@ -946,69 +1017,228 @@
     </section>
 
     <section id="features" class="features">
-      <h2>Everything you need in one panel</h2>
+      <h2 data-i18n="features_heading">Everything you need in one panel</h2>
       <div class="features-grid">
         <div class="feature-card">
-          <h3>Real-Time System Monitor</h3>
-          <p>Live CPU, RAM, and Disk telemetry via Mach/BSD APIs with 32-bit tick wraparound
-             protection and clear visual bars.</p>
+          <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
+          <p data-i18n="f1_desc">Live CPU, RAM, and Disk telemetry via Mach/BSD APIs with 32-bit tick wraparound protection and clear visual bars.</p>
         </div>
 
         <div class="feature-card">
-          <h3>Quick Mirror</h3>
-          <p>One-click instant camera preview straight from the menu bar — convenient for a
-             quick check before joining meetings.</p>
+          <h3 data-i18n="f2_title">Quick Mirror</h3>
+          <p data-i18n="f2_desc">One-click instant camera preview straight from the menu bar — convenient for a quick check before joining meetings.</p>
         </div>
 
         <div class="feature-card">
-          <h3>Clean Mode (Keyboard Lock)</h3>
-          <p>Hardware-level physical keyboard lock using <code>CGEventTap</code> in
-             Objective-C so you can safely wipe down your MacBook keyboard.</p>
+          <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
+          <p data-i18n-html="f3_desc">Hardware-level physical keyboard lock using <code>CGEventTap</code> in Objective-C so you can safely wipe down your MacBook keyboard.</p>
         </div>
 
         <div class="feature-card">
-          <h3>Window Management</h3>
-          <p>Pixel-snapped layouts for the frontmost window with 4 modes:
-             <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, and
-             <strong>Right</strong>.</p>
+          <h3 data-i18n="f4_title">Window Management</h3>
+          <p data-i18n-html="f4_desc">Pixel-snapped layouts for the frontmost window with 4 modes: <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, and <strong>Right</strong>.</p>
         </div>
 
         <div class="feature-card">
-          <h3>Clipboard History <span class="tag">v1.1.2</span></h3>
-          <p>Text-first history with Levenshtein similarity deduplication, item count badge,
-             and instant popup preview.</p>
+          <h3><span data-i18n="f5_title">Clipboard History</span> <span class="tag">v1.1.2</span></h3>
+          <p data-i18n="f5_desc">Text-first history with Levenshtein similarity deduplication, item count badge, and instant popup preview.</p>
         </div>
 
         <div class="feature-card">
-          <h3>Native Liquid Glass UI</h3>
-          <p>Custom borderless <code>NSPanel</code> adapting with
-             <code>.glassEffect(.clear)</code> on macOS 26+ and clean translucency on
-             macOS 14–15.</p>
+          <h3 data-i18n="f6_title">Native Liquid Glass UI</h3>
+          <p data-i18n-html="f6_desc">Custom borderless <code>NSPanel</code> adapting with <code>.glassEffect(.clear)</code> on macOS 26+ and clean translucency on macOS 14–15.</p>
         </div>
       </div>
     </section>
 
     <section id="install" class="install">
-      <h2>Quick Installation</h2>
-      <p>
-        Download <code>OneDash-v1.1.2.dmg</code> from GitHub Releases and move
-        <strong>OneDash.app</strong> into <code>/Applications</code>. If macOS Gatekeeper
-        flags the unsigned build on first launch, run:
+      <h2 data-i18n="install_heading">Quick Installation</h2>
+      <p data-i18n-html="install_desc">
+        Download <code>OneDash-v1.1.2.dmg</code> from GitHub Releases and move <strong>OneDash.app</strong> into <code>/Applications</code>. If macOS Gatekeeper flags the unsigned build on first launch, run:
       </p>
       <pre>xattr -dr com.apple.quarantine /Applications/OneDash.app
 open /Applications/OneDash.app</pre>
     </section>
 
     <footer>
-      <span>MIT License &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+</span>
+      <span data-i18n-html="footer_copy">MIT License &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+</span>
       <span>
-        <a href="https://github.com/NguyenThanhDat2004/OneDash/issues">Report an Issue</a> ·
-        <a href="https://ko-fi.com/A0A72B59US">Buy me a coffee</a>
+        <a href="https://github.com/NguyenThanhDat2004/OneDash/issues" data-i18n="footer_issue">Report an Issue</a> ·
+        <a href="https://ko-fi.com/A0A72B59US" data-i18n="footer_coffee">Buy me a coffee</a>
       </span>
     </footer>
   </div>
 
   <script>
+    const translations = {
+      en: {
+        nav_features: 'Features',
+        nav_preview: 'Preview',
+        nav_install: 'Install',
+        nav_support: 'Support',
+        hero_caption: 'Native macOS Menu Bar Utility',
+        hero_title: 'Your macOS menu bar, refined.',
+        hero_subtitle: 'A lightweight, open-source macOS menu bar utility — combining real-time system monitoring, keyboard cleaning lock, window management, quick mirror, and clipboard history in one clean panel.',
+        btn_download: 'Download Latest Release',
+        btn_github: 'View on GitHub',
+        meta_note: 'Free & open source · Minimal CPU overhead · Native SwiftUI & AppKit',
+        panel_sub: 'System Tools',
+        panel_monitor: 'System Monitor',
+        panel_mirror: 'Quick Mirror',
+        mirror_idle: 'Click to Start',
+        mirror_active: 'Camera preview active',
+        panel_clean: 'Clean Mode',
+        panel_clean_sub: 'Lock keyboard',
+        panel_window: 'Window Management',
+        win_left: 'Left',
+        win_center: 'Center',
+        win_max: 'Max',
+        win_right: 'Right',
+        panel_clip: 'Clipboard History',
+        panel_clip_sub: 'Text-first history & quick popup',
+        features_heading: 'Everything you need in one panel',
+        f1_title: 'Real-Time System Monitor',
+        f1_desc: 'Live CPU, RAM, and Disk telemetry via Mach/BSD APIs with 32-bit tick wraparound protection and clear visual bars.',
+        f2_title: 'Quick Mirror',
+        f2_desc: 'One-click instant camera preview straight from the menu bar — convenient for a quick check before joining meetings.',
+        f3_title: 'Clean Mode (Keyboard Lock)',
+        f3_desc: 'Hardware-level physical keyboard lock using <code>CGEventTap</code> in Objective-C so you can safely wipe down your MacBook keyboard.',
+        f4_title: 'Window Management',
+        f4_desc: 'Pixel-snapped layouts for the frontmost window with 4 modes: <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, and <strong>Right</strong>.',
+        f5_title: 'Clipboard History',
+        f5_desc: 'Text-first history with Levenshtein similarity deduplication, item count badge, and instant popup preview.',
+        f6_title: 'Native Liquid Glass UI',
+        f6_desc: 'Custom borderless <code>NSPanel</code> adapting with <code>.glassEffect(.clear)</code> on macOS 26+ and clean translucency on macOS 14–15.',
+        install_heading: 'Quick Installation',
+        install_desc: 'Download <code>OneDash-v1.1.2.dmg</code> from GitHub Releases and move <strong>OneDash.app</strong> into <code>/Applications</code>. If macOS Gatekeeper flags the unsigned build on first launch, run:',
+        footer_copy: 'MIT License &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
+        footer_issue: 'Report an Issue',
+        footer_coffee: 'Buy me a coffee'
+      },
+      vi: {
+        nav_features: 'Tính năng',
+        nav_preview: 'Xem trước',
+        nav_install: 'Cài đặt',
+        nav_support: 'Ủng hộ',
+        hero_caption: 'Tiện ích Menu Bar gốc cho macOS',
+        hero_title: 'Thanh menu bar macOS, gọn gàng hơn.',
+        hero_subtitle: 'Một tiện ích menu bar gọn nhẹ, mã nguồn mở dành cho macOS — kết hợp theo dõi hệ thống thời gian thực, khóa bàn phím khi vệ sinh máy, quản lý cửa sổ, xem camera nhanh và lịch sử clipboard trong cùng một bảng điều khiển.',
+        btn_download: 'Tải bản phát hành mới nhất',
+        btn_github: 'Xem trên GitHub',
+        meta_note: 'Miễn phí & mã nguồn mở · Tối ưu nhẹ CPU · Thuần SwiftUI & AppKit',
+        panel_sub: 'Công cụ hệ thống',
+        panel_monitor: 'Giám sát hệ thống',
+        panel_mirror: 'Gương nhanh',
+        mirror_idle: 'Nhấn để mở camera',
+        mirror_active: 'Đang bật xem trước camera',
+        panel_clean: 'Chế độ vệ sinh',
+        panel_clean_sub: 'Khóa bàn phím',
+        panel_window: 'Quản lý cửa sổ',
+        win_left: 'Trái',
+        win_center: 'Giữa',
+        win_max: 'Đầy',
+        win_right: 'Phải',
+        panel_clip: 'Lịch sử Clipboard',
+        panel_clip_sub: 'Ưu tiên văn bản & popup nhanh',
+        features_heading: 'Mọi công cụ cần thiết trong một bảng',
+        f1_title: 'Giám sát hệ thống thời gian thực',
+        f1_desc: 'Theo dõi trực tiếp CPU, RAM và Ổ đĩa qua Mach/BSD API với cơ chế chống tràn bộ đếm 32-bit và thanh hiển thị trực quan.',
+        f2_title: 'Quick Mirror (Soi camera nhanh)',
+        f2_desc: 'Mở xem trước camera ngay trên thanh menu bar chỉ với một cú nhấp — tiện lợi để kiểm tra nhanh trước cuộc họp.',
+        f3_title: 'Clean Mode (Khóa bàn phím)',
+        f3_desc: 'Khóa bàn phím vật lý ở mức phần cứng bằng <code>CGEventTap</code> viết bằng Objective-C giúp bạn lau chùi bàn phím MacBook an toàn.',
+        f4_title: 'Quản lý cửa sổ',
+        f4_desc: 'Căn chỉnh cửa sổ đang mở chuẩn từng pixel với 4 bố cục: <strong>Trái</strong>, <strong>Giữa</strong>, <strong>Toàn màn hình</strong> và <strong>Phải</strong>.',
+        f5_title: 'Lịch sử Clipboard',
+        f5_desc: 'Lưu trữ ưu tiên văn bản với thuật toán lọc trùng Levenshtein, bộ đếm mục và popup xem nhanh.',
+        f6_title: 'Giao diện Liquid Glass gốc',
+        f6_desc: 'Dùng <code>NSPanel</code> không viền tùy biến, tự thích ứng với <code>.glassEffect(.clear)</code> trên macOS 26+ và trong suốt gọn nhẹ trên macOS 14–15.',
+        install_heading: 'Cài đặt nhanh',
+        install_desc: 'Tải <code>OneDash-v1.1.2.dmg</code> từ GitHub Releases và kéo <strong>OneDash.app</strong> vào thư mục <code>/Applications</code>. Nếu macOS Gatekeeper chặn bản chưa ký ở lần mở đầu, chạy lệnh:',
+        footer_copy: 'Giấy phép MIT &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
+        footer_issue: 'Báo lỗi',
+        footer_coffee: 'Mua cho tôi một ly cà phê'
+      },
+      ru: {
+        nav_features: 'Функции',
+        nav_preview: 'Обзор',
+        nav_install: 'Установка',
+        nav_support: 'Поддержать',
+        hero_caption: 'Нативная утилита для строки меню macOS',
+        hero_title: 'Строка меню macOS — ничего лишнего.',
+        hero_subtitle: 'Лёгкая утилита с открытым исходным кодом для строки меню macOS: мониторинг системы в реальном времени, блокировка клавиатуры для чистки, управление окнами, быстрое зеркало и история буфера обмена в одной панели.',
+        btn_download: 'Скачать последний релиз',
+        btn_github: 'Открыть на GitHub',
+        meta_note: 'Бесплатно и Open Source · Минимальная нагрузка на CPU · Нативные SwiftUI и AppKit',
+        panel_sub: 'Системные утилиты',
+        panel_monitor: 'Монитор системы',
+        panel_mirror: 'Быстрое зеркало',
+        mirror_idle: 'Нажмите для запуска',
+        mirror_active: 'Предпросмотр камеры активен',
+        panel_clean: 'Режим чистки',
+        panel_clean_sub: 'Блокировка клавиатуры',
+        panel_window: 'Управление окнами',
+        win_left: 'Слева',
+        win_center: 'Центр',
+        win_max: 'Макс.',
+        win_right: 'Справа',
+        panel_clip: 'Буфер обмена',
+        panel_clip_sub: 'Текстовая история и быстрый просмотр',
+        features_heading: 'Всё необходимое в одной панели',
+        f1_title: 'Мониторинг в реальном времени',
+        f1_desc: 'Телеметрия CPU, RAM и диска через низкоуровневые API Mach/BSD с защитой от переполнения 32-битных счётчиков.',
+        f2_title: 'Быстрое зеркало (Quick Mirror)',
+        f2_desc: 'Мгновенный предпросмотр камеры в один клик прямо из строки меню — удобно перед созвонами.',
+        f3_title: 'Режим чистки (блокировка клавиатуры)',
+        f3_desc: 'Аппаратная блокировка физической клавиатуры через <code>CGEventTap</code> на Objective-C, чтобы безопасно протирать MacBook.',
+        f4_title: 'Управление окнами',
+        f4_desc: 'Точное размещение активного окна в 4 режимах: <strong>Слева</strong>, <strong>По центру</strong>, <strong>На весь экран</strong> и <strong>Справа</strong>.',
+        f5_title: 'История буфера обмена',
+        f5_desc: 'Текстовая история с дедупликацией по расстоянию Левенштейна, счётчиком записей и быстрым всплывающим окном.',
+        f6_title: 'Нативный интерфейс Liquid Glass',
+        f6_desc: 'Кастомная безрамочная <code>NSPanel</code> с нативным <code>.glassEffect(.clear)</code> в macOS 26+ и аккуратной полупрозрачностью в macOS 14–15.',
+        install_heading: 'Быстрая установка',
+        install_desc: 'Скачайте <code>OneDash-v1.1.2.dmg</code> со страницы GitHub Releases и перенесите <strong>OneDash.app</strong> в <code>/Applications</code>. Если macOS Gatekeeper блокирует неподписанную сборку при первом запуске, выполните:',
+        footer_copy: 'Лицензия MIT &copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
+        footer_issue: 'Сообщить об ошибке',
+        footer_coffee: 'Угостить кофе'
+      }
+    };
+
+    let currentLang = localStorage.getItem('onedash_lang') || 'en';
+    if (!translations[currentLang]) currentLang = 'en';
+
+    const mirrorBtn = document.getElementById('mirrorBtn');
+    const mirrorSub = document.getElementById('mirrorSub');
+    let mirrorOn = false;
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('onedash_lang', lang);
+      document.documentElement.lang = lang;
+      const dict = translations[lang];
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
     const cleanToggle = document.getElementById('cleanToggle');
     function toggleClean() {
       const off = cleanToggle.classList.toggle('off');
@@ -1026,13 +1256,13 @@ open /Applications/OneDash.app</pre>
       });
     });
 
-    const mirrorBtn = document.getElementById('mirrorBtn');
-    const mirrorSub = document.getElementById('mirrorSub');
-    let mirrorOn = false;
     mirrorBtn.addEventListener('click', () => {
       mirrorOn = !mirrorOn;
-      mirrorSub.textContent = mirrorOn ? 'Camera preview active' : 'Click to Start';
+      const dict = translations[currentLang];
+      mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
     });
+
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
