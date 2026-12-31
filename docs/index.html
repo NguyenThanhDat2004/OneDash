@@ -7,8 +7,6 @@
   <meta name="description" content="A lightweight macOS menu bar utility combining real-time system monitoring (CPU/RAM/Disk), keyboard cleaning lock, window management, quick mirror, and clipboard history." />
   <link rel="canonical" href="https://nguyenthanhdat2004.github.io/OneDash/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./apple-touch-icon.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
@@ -208,8 +206,9 @@
     /* ---------- Canvas Tuyết Rơi & Mini-game Người Tuyết (Dark Mode) ---------- */
     .snow-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
       z-index: 25;
       display: none;
@@ -244,14 +243,29 @@
       display: inline-flex;
       opacity: 1;
       transform: translateY(0);
+      pointer-events: auto;
     }
+
+    .snow-hud-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 225, 255, 0.32);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .snow-hud-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     /* ---------- Layout ---------- */
     .container {
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 0 24px 72px;
+      padding: 0 24px 132px;
       position: relative;
       z-index: 1;
     }
@@ -510,8 +524,8 @@
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
       gap: 48px;
-      align-items: start;
-      padding: 56px 0 64px;
+      align-items: center;
+      padding: 58px 0 64px;
     }
 
     .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
@@ -589,7 +603,9 @@
       width: 100%;
       max-width: 420px;
       margin: 0 auto;
-      background: var(--glass-sheen), var(--surface);
+      background: var(--glass-sheen), var(--surface-glass);
+      backdrop-filter: blur(16px) saturate(1.25);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 18px;
@@ -838,7 +854,7 @@
     /* ---------- Sections & 3D Flip Feature Cards ---------- */
     section { scroll-margin-top: 76px; }
     h2 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 720; letter-spacing: -0.015em; margin-bottom: 20px; }
-    .features { padding: 0 0 64px; }
+    .features { padding: 8px 0 60px; }
 
     .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
@@ -854,7 +870,7 @@
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 236px;
+      min-height: 244px;
       transform-style: preserve-3d;
       -webkit-transform-style: preserve-3d;
       transition: transform 0.62s cubic-bezier(.22, .68, .25, 1.04);
@@ -1109,42 +1125,113 @@
     @keyframes dmSweep { 0% { transform: translateX(-100%); } 55%,100% { transform: translateX(100%); } }
     @keyframes dmTap { 0%,80%,100% { transform: scale(1); } 10% { transform: scale(0.86); } }
 
-    /* ----- Mini Demo 3: Clean Mode ----- */
-    .dm-clean { display: flex; flex-direction: column; gap: 7px; }
-    .dm-clean-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.67rem; font-weight: 700; color: var(--accent); }
+    /* ----- Mini Demo 3: Clean Mode (Khóa → Lau sạch → Mở khóa) ----- */
+    .dm-clean-stage { height: 92px; padding: 8px 11px; }
+    .dm-clean { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .dm-clean-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+    .dm-clean[data-phase="locked"] .dm-clean-bar,
+    .dm-clean[data-phase="wiping"] .dm-clean-bar,
+    .dm-clean[data-phase="ready"] .dm-clean-bar { color: var(--accent); }
+    .dm-clean[data-phase="unlocked"] .dm-clean-bar { color: #19a34a; }
+    :root[data-theme="dark"] .dm-clean[data-phase="unlocked"] .dm-clean-bar { color: #4ade80; }
+
     .dm-mini-tog {
       width: 30px;
       height: 16px;
       border-radius: 99px;
-      background: var(--accent);
-      padding: 2px;
-      display: flex;
+      border: 1px solid var(--border-strong);
+      background: var(--track);
+      padding: 1px;
+      display: inline-flex;
       align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
     .dm-mini-tog span {
       width: 12px;
       height: 12px;
       border-radius: 50%;
       background: #fff;
-      animation: dmTog 2.8s ease-in-out infinite;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transform: translateX(0);
+      transition: transform 0.22s var(--ux-spring);
     }
-    .dm-kbd-wrap { position: relative; display: flex; flex-direction: column; gap: 3px; }
-    .dm-kbd-row { display: flex; gap: 3px; justify-content: center; }
+    .dm-mini-tog[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+    .dm-mini-tog[aria-checked="true"] span { transform: translateX(14px); }
+
+    .dm-kbd-wrap {
+      position: relative;
+      width: 176px;
+      height: 42px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .dm-kbd-row { display: flex; gap: 4px; justify-content: center; }
     .dm-key {
-      width: 20px;
-      height: 15px;
-      border-radius: 3px;
+      width: 24px;
+      height: 16px;
+      border-radius: 4px;
       background: var(--surface-soft);
       border: 1px solid var(--border-strong);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
-    .dm-key-wide { width: 64px; }
-    .dm-key-hit { animation: dmKeyPress 2.8s ease-in-out infinite; }
-    .dm-lock-pill {
+    .dm-key-md { width: 26px; }
+    .dm-key-sm { width: 22px; }
+    .dm-key-wide { width: 56px; }
+
+    /* Hạt bụi trên bàn phím */
+    .dm-dust {
+      position: absolute;
+      border-radius: 50%;
+      background: #968576;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+    }
+    :root[data-theme="dark"] .dm-dust { background: rgba(218, 224, 236, 0.72); }
+    .dm-clean[data-phase="ready"] .dm-dust,
+    .dm-clean[data-phase="unlocked"] .dm-dust { opacity: 0; transform: scale(0); }
+
+    /* Khăn lau microfiber */
+    .dm-cloth {
+      position: absolute;
+      left: 0;
+      top: -2px;
+      width: 46px;
+      height: 34px;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.24));
+    }
+
+    /* Tia sáng lấp lánh sau khi lau sạch */
+    .dm-spark {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      color: #d9922b;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    :root[data-theme="dark"] .dm-spark { color: #fde047; }
+
+    /* Lớp phủ icon khóa / nút Unlock / nút Replay */
+    .dm-clean-overlay {
       position: absolute;
       inset: 0;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       pointer-events: none;
     }
     .dm-lock-badge {
@@ -1153,16 +1240,125 @@
       border-radius: 50%;
       background: var(--accent);
       color: #fff;
-      display: inline-flex;
+      display: none;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-      animation: dmLockPulse 2.8s ease-in-out infinite;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
     :root[data-theme="dark"] .dm-lock-badge { color: #16120e; }
-    @keyframes dmTog { 0%,10% { transform: translateX(0); } 25%,85% { transform: translateX(14px); } 100% { transform: translateX(0); } }
-    @keyframes dmKeyPress { 0%,38%,58%,100% { transform: translateY(0); } 48% { transform: translateY(1.5px); opacity: 0.6; } }
-    @keyframes dmLockPulse { 0%,15% { opacity: 0; transform: scale(0.6); } 28%,80% { opacity: 1; transform: scale(1); } 48% { transform: scale(1.16); } 100% { opacity: 0; transform: scale(0.6); } }
+    .dm-clean[data-phase="locked"] .dm-lock-badge { display: inline-flex; opacity: 1; }
+    .dm-clean[data-phase="wiping"] .dm-lock-badge { display: inline-flex; opacity: 0.16; transform: scale(0.84); }
+
+    .dm-action-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.67rem;
+      font-weight: 700;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s var(--ux-spring), background 0.16s ease;
+    }
+    :root[data-theme="dark"] .dm-action-btn { color: #16120e; }
+    .dm-action-btn:hover { transform: scale(1.06); }
+    .dm-action-btn:active { transform: scale(0.95); }
+
+    .dm-clean[data-phase="idle"] .dm-start-btn { display: inline-flex; }
+    .dm-clean[data-phase="ready"] .dm-unlock-btn {
+      display: inline-flex;
+      animation: dmUnlockPulse 1.35s ease-in-out infinite;
+    }
+    .dm-unlocked-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .dm-clean[data-phase="unlocked"] .dm-unlocked-pill { display: inline-flex; }
+    .dm-ok-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 201, 86, 0.18);
+      border: 1px solid rgba(34, 201, 86, 0.5);
+      color: #15803d;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    :root[data-theme="dark"] .dm-ok-chip { color: #4ade80; }
+    .dm-replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .dm-replay-btn:hover { background: var(--accent-soft); transform: scale(1.04); }
+
+    /* Bật animation ngay khi đang ở phase tương ứng (ghi đè quy tắc pause chung) */
+    .dm-clean[data-phase="wiping"] .dm-cloth { animation: dmClothWipe 2.1s cubic-bezier(.45, .05, .55, .95) forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d1 { animation: dmDust1 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d2 { animation: dmDust2 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d3 { animation: dmDust3 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d4 { animation: dmDust4 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d5 { animation: dmDust5 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-d6 { animation: dmDust6 2.1s ease-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-kr1 { animation: dmSafePress1 2.1s ease-in-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="wiping"] .dm-kr2 { animation: dmSafePress2 2.1s ease-in-out forwards; animation-play-state: running !important; }
+    .dm-clean[data-phase="ready"] .dm-unlock-btn { animation-play-state: running !important; }
+    .dm-clean[data-phase="ready"] .dm-spark,
+    .dm-clean[data-phase="unlocked"] .dm-spark { animation: dmSparkTwinkle 1.6s ease-in-out infinite; animation-play-state: running !important; }
+    .dm-spark.s2 { animation-delay: 0.4s !important; }
+    .dm-spark.s3 { animation-delay: 0.8s !important; }
+
+    @keyframes dmClothWipe {
+      0%   { opacity: 0; transform: translate(-4px, -10px) rotate(-14deg) scale(0.9); }
+      10%  { opacity: 1; transform: translate(2px, -1px) rotate(-8deg) scale(1); }
+      38%  { opacity: 1; transform: translate(130px, -1px) rotate(10deg) scale(1); }
+      50%  { opacity: 1; transform: translate(130px, 14px) rotate(13deg) scale(1); }
+      80%  { opacity: 1; transform: translate(4px, 14px) rotate(-10deg) scale(1); }
+      92%  { opacity: 1; transform: translate(16px, -12px) rotate(-16deg) scale(0.92); }
+      100% { opacity: 0; transform: translate(24px, -20px) rotate(-18deg) scale(0.84); }
+    }
+    @keyframes dmDust1 { 0%, 14% { opacity: 0.9; transform: scale(1); } 22%, 100% { opacity: 0; transform: scale(0) translateX(8px); } }
+    @keyframes dmDust2 { 0%, 22% { opacity: 0.9; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(0) translateX(8px); } }
+    @keyframes dmDust3 { 0%, 30% { opacity: 0.9; transform: scale(1); } 38%, 100% { opacity: 0; transform: scale(0) translateX(8px); } }
+    @keyframes dmDust4 { 0%, 52% { opacity: 0.9; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(0) translateX(-8px); } }
+    @keyframes dmDust5 { 0%, 60% { opacity: 0.9; transform: scale(1); } 68%, 100% { opacity: 0; transform: scale(0) translateX(-8px); } }
+    @keyframes dmDust6 { 0%, 69% { opacity: 0.9; transform: scale(1); } 77%, 100% { opacity: 0; transform: scale(0) translateX(-8px); } }
+    @keyframes dmSafePress1 {
+      0%, 12%, 40%, 100% { transform: translateY(0); opacity: 1; }
+      24% { transform: translateY(2px); opacity: 0.65; }
+    }
+    @keyframes dmSafePress2 {
+      0%, 50%, 82%, 100% { transform: translateY(0); opacity: 1; }
+      65% { transform: translateY(2px); opacity: 0.65; }
+    }
+    @keyframes dmSparkTwinkle {
+      0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(22deg); }
+    }
+    @keyframes dmUnlockPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 162, 122, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(200, 162, 122, 0), 0 4px 14px rgba(0, 0, 0, 0.3); }
+    }
 
     /* ----- Mini Demo 4: Window Management ----- */
     .dm-win { display: flex; align-items: center; gap: 10px; }
@@ -1317,7 +1513,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 26px;
-      margin-bottom: 64px;
+      margin-bottom: 56px;
       box-shadow: var(--glass-rim), var(--card-shadow);
       transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
@@ -1381,7 +1577,7 @@
 
     /* ---------- Responsive: Mobile (<= 640px) ---------- */
     @media (max-width: 640px) {
-      .container { padding: 0 16px 64px; }
+      .container { padding: 0 16px 120px; }
       .nav { padding: 10px 16px; flex-wrap: wrap; gap: 8px 12px; }
       .brand { order: 1; }
       .nav-controls { order: 2; margin-left: auto; }
@@ -1408,12 +1604,12 @@
       .stat-val { font-size: 0.92rem; }
       .win-grid { grid-template-columns: repeat(2, 1fr); }
 
-      .features { padding: 0 0 44px; }
+      .features { padding: 4px 0 40px; }
       .features-grid { grid-template-columns: 1fr; gap: 12px; }
       .feature-face { padding: 16px; }
-      .feature-card-inner { min-height: 224px; }
+      .feature-card-inner { min-height: 234px; }
 
-      .install { padding: 18px 16px; margin-bottom: 44px; }
+      .install { padding: 18px 16px; margin-bottom: 40px; }
       pre { font-size: 0.78rem; padding: 12px; }
 
       .snow-hud { right: 10px; left: 10px; bottom: 10px; justify-content: space-between; font-size: 0.72rem; }
@@ -1443,6 +1639,7 @@
   <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
   <div class="snow-hud" id="snowHud">
     <span id="snowHint">Sweep bottom snow to roll a snowman ☃️</span>
+    <button class="snow-hud-btn" id="snowResetBtn" type="button">Reset</button>
   </div>
 
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
@@ -1899,14 +2096,14 @@
                   </div>
                 </div>
               </div>
-              <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.</p>
+              <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to turn on your live local camera preview, and click Stop to turn it off.</p>
               <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
             </div>
           </div>
         </div>
 
-        <!-- 3. Clean Mode (Keyboard Lock) -->
-        <div class="feature-card reveal" style="--reveal-delay: 120ms;" tabindex="0" role="button" aria-expanded="false">
+        <!-- 3. Clean Mode (Keyboard Lock: Khóa -> Lau sạch -> Bấm Unlock) -->
+        <div class="feature-card reveal" id="cleanDemoCard" style="--reveal-delay: 120ms;" tabindex="0" role="button" aria-expanded="false">
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
               <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
@@ -1924,25 +2121,83 @@
                 <span class="back-title" data-i18n="f3_title">Clean Mode (Keyboard Lock)</span>
                 <span class="demo-badge" data-i18n="demo_badge">Demo</span>
               </div>
-              <div class="demo-stage" aria-hidden="true">
-                <div class="dm-clean">
+              <div class="demo-stage dm-clean-stage">
+                <div class="dm-clean" id="dmCleanRoot" data-phase="idle">
                   <div class="dm-clean-bar">
-                    <span data-i18n="dm_lock_lbl">Locked</span>
-                    <div class="dm-mini-tog"><span></span></div>
+                    <span id="dmCleanStatus">Ready to lock</span>
+                    <button class="dm-mini-tog" id="dmCleanTogBtn" type="button" role="switch" aria-checked="false" aria-label="Toggle Clean Mode demo">
+                      <span></span>
+                    </button>
                   </div>
-                  <div class="dm-kbd-wrap">
+                  <div class="dm-kbd-wrap" aria-label="Interactive keyboard cleaning demo">
                     <div class="dm-kbd-row">
-                      <span class="dm-key"></span><span class="dm-key dm-key-hit"></span><span class="dm-key"></span><span class="dm-key"></span><span class="dm-key"></span>
+                      <span class="dm-key dm-kr1"></span>
+                      <span class="dm-key dm-kr1"></span>
+                      <span class="dm-key dm-kr1"></span>
+                      <span class="dm-key dm-kr1"></span>
+                      <span class="dm-key dm-kr1"></span>
+                      <span class="dm-key dm-kr1"></span>
                     </div>
                     <div class="dm-kbd-row">
-                      <span class="dm-key"></span><span class="dm-key dm-key-wide"></span><span class="dm-key"></span>
+                      <span class="dm-key dm-key-md dm-kr2"></span>
+                      <span class="dm-key dm-key-sm dm-kr2"></span>
+                      <span class="dm-key dm-key-wide dm-kr2"></span>
+                      <span class="dm-key dm-key-sm dm-kr2"></span>
+                      <span class="dm-key dm-key-md dm-kr2"></span>
                     </div>
-                    <div class="dm-lock-pill">
-                      <span class="dm-lock-badge">
+
+                    <!-- Các hạt bụi trên phím -->
+                    <span class="dm-dust dm-d1" style="left:16px;top:9px;width:3.5px;height:3.5px;"></span>
+                    <span class="dm-dust dm-d1" style="left:36px;top:13px;width:2.5px;height:2.5px;"></span>
+                    <span class="dm-dust dm-d2" style="left:68px;top:8px;width:3px;height:3px;"></span>
+                    <span class="dm-dust dm-d2" style="left:92px;top:14px;width:3.5px;height:3.5px;"></span>
+                    <span class="dm-dust dm-d3" style="left:122px;top:10px;width:3px;height:3px;"></span>
+                    <span class="dm-dust dm-d3" style="left:150px;top:12px;width:3.5px;height:3.5px;"></span>
+                    <span class="dm-dust dm-d4" style="left:148px;top:29px;width:3px;height:3px;"></span>
+                    <span class="dm-dust dm-d4" style="left:126px;top:27px;width:2.5px;height:2.5px;"></span>
+                    <span class="dm-dust dm-d5" style="left:96px;top:30px;width:3.5px;height:3.5px;"></span>
+                    <span class="dm-dust dm-d5" style="left:68px;top:28px;width:3px;height:3px;"></span>
+                    <span class="dm-dust dm-d6" style="left:42px;top:31px;width:2.5px;height:2.5px;"></span>
+                    <span class="dm-dust dm-d6" style="left:20px;top:28px;width:3.5px;height:3.5px;"></span>
+
+                    <!-- Tia lấp lánh sau khi lau sạch -->
+                    <svg class="dm-spark s1" style="left:4px;top:1px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/></svg>
+                    <svg class="dm-spark s2" style="right:6px;top:0;" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/></svg>
+                    <svg class="dm-spark s3" style="left:18px;bottom:-2px;" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/></svg>
+
+                    <!-- Khăn lau microfiber -->
+                    <span class="dm-cloth" aria-hidden="true">
+                      <svg width="46" height="34" viewBox="0 0 48 36" fill="none">
+                        <path d="M5 10C5 6.5 8 4 11.5 4H36.5C40 4 43 6.5 43 10L45 27C45 30.3 42.3 33 39 33H9C5.7 33 3 30.3 3 27L5 10Z" fill="#38bdf8"/>
+                        <path d="M7 9.5C7 7 9.2 5.5 11.8 5.5H36.2C38.8 5.5 41 7 41 9.5L42.2 19C32 16 17 22 5.8 19L7 9.5Z" fill="#7dd3fc" opacity="0.9"/>
+                        <path d="M8 26.5H40" stroke="#e0f2fe" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+                        <path d="M9.5 11H38.5" stroke="#ffffff" stroke-width="1.3" stroke-opacity="0.65" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+
+                    <!-- Icon khóa / nút Bắt đầu / nút Mở khóa / Thử lại -->
+                    <div class="dm-clean-overlay">
+                      <span class="dm-lock-badge" aria-hidden="true">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                           <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
                         </svg>
                       </span>
+                      <button class="dm-action-btn dm-start-btn" id="dmStartCleanBtn" type="button">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        </svg>
+                        <span id="dmStartCleanTxt">Lock</span>
+                      </button>
+                      <button class="dm-action-btn dm-unlock-btn" id="dmUnlockBtn" type="button">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>
+                        </svg>
+                        <span id="dmUnlockTxt">Unlock</span>
+                      </button>
+                      <div class="dm-unlocked-pill">
+                        <span class="dm-ok-chip" id="dmOkChip">✓</span>
+                        <button class="dm-replay-btn" id="dmReplayBtn" type="button">↻ <span id="dmReplayTxt">Replay</span></button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2195,6 +2450,7 @@ open /Applications/OneDash.app</pre>
     // ---------- Mini-game Tuyết Rơi Đọng Lại & Nặn Người Tuyết (Dark Mode) ----------
     (function initSnowGame() {
       const canvas = document.getElementById('snowCanvas');
+      const resetBtn = document.getElementById('snowResetBtn');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
@@ -2212,34 +2468,15 @@ open /Applications/OneDash.app</pre>
       const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, speed: 0, moving: false };
       let idleTimer = null;
 
-      const IDLE_RESET_MS = 3000;
-      const FADE_MS = 450;
-      let lastPlayAt = -Infinity;
-      let fadeFrom = 0;
-      let ballAlpha = 1;
-      let sortedDirty = true;
-      let sortedBalls = [];
-      let topBalls = new Set();
-      let floorGrad = null;
-      let floorGradH = -1;
-
-      function markPlay() {
-        lastPlayAt = performance.now();
-        fadeFrom = 0;
-        ballAlpha = 1;
-      }
-
       function isDarkMode() {
         return document.documentElement.getAttribute('data-theme') === 'dark';
       }
 
-      function seedProfile(i) {
-        const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
-        return Math.max(8, 22 + wave);
-      }
-
       function seedSnowFloor() {
-        for (let i = 0; i < cols; i++) snowDepth[i] = seedProfile(i);
+        for (let i = 0; i < cols; i++) {
+          const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
+          snowDepth[i] = Math.max(8, 22 + wave);
+        }
       }
 
       function resize() {
@@ -2249,9 +2486,6 @@ open /Applications/OneDash.app</pre>
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        canvas.style.width = W + 'px';
-        canvas.style.height = H + 'px';
-        floorGrad = null;
 
         const nextCols = Math.ceil(W / CELL) + 1;
         const nextDepth = new Float32Array(nextCols);
@@ -2322,8 +2556,6 @@ open /Applications/OneDash.app</pre>
         if (!activeBall) return;
         const b = activeBall;
         activeBall = null;
-        markPlay();
-        sortedDirty = true;
 
         let stackTarget = null;
         let bestDist = 42;
@@ -2394,7 +2626,6 @@ open /Applications/OneDash.app</pre>
           }
 
           if (scooped > 0.25) {
-            markPlay();
             spawnPuff(clientX, gY - 4, dx);
             if (!activeBall) {
               activeBall = { x: clientX, y: gY - 10, r: 9, angle: 0, tier: 1 };
@@ -2403,7 +2634,6 @@ open /Applications/OneDash.app</pre>
         }
 
         if (activeBall) {
-          markPlay();
           activeBall.x = Math.max(24, Math.min(W - 24, clientX));
           const targetY = Math.min(clientY, groundY(activeBall.x) - activeBall.r * 0.65);
           activeBall.y += (targetY - activeBall.y) * 0.45;
@@ -2417,12 +2647,16 @@ open /Applications/OneDash.app</pre>
       window.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY), { passive: true });
       window.addEventListener('pointerup', () => { if (activeBall) dropActiveBall(); }, { passive: true });
       window.addEventListener('pointercancel', () => { if (activeBall) dropActiveBall(); }, { passive: true });
-      let resizeQueued = false;
-      window.addEventListener('resize', () => {
-        if (resizeQueued) return;
-        resizeQueued = true;
-        requestAnimationFrame(() => { resizeQueued = false; resize(); });
-      });
+      window.addEventListener('resize', resize);
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          snowballs.length = 0;
+          activeBall = null;
+          seedSnowFloor();
+        });
+      }
 
       function drawSnowball(b) {
         ctx.save();
@@ -2517,7 +2751,7 @@ open /Applications/OneDash.app</pre>
         rafId = requestAnimationFrame(loop);
         if (ts - lastFrame < FRAME_MS) return;
         lastFrame = ts;
-        render(ts);
+        render();
       }
 
       function syncRunning() {
@@ -2531,7 +2765,7 @@ open /Applications/OneDash.app</pre>
         }
       }
 
-      function render(ts) {
+      function render() {
         ctx.clearRect(0, 0, W, H);
 
         ctx.fillStyle = '#ffffff';
@@ -2560,28 +2794,9 @@ open /Applications/OneDash.app</pre>
 
         smoothSnow();
 
-        // Ngừng chơi 3 giây: người tuyết mờ dần rồi biến mất, nền tuyết tự phẳng lại
-        if (!activeBall && ts - lastPlayAt > IDLE_RESET_MS) {
-          for (let i = 0; i < cols; i++) snowDepth[i] += (seedProfile(i) - snowDepth[i]) * 0.06;
-          if (snowballs.length) {
-            if (!fadeFrom) fadeFrom = ts;
-            ballAlpha = Math.max(0, 1 - (ts - fadeFrom) / FADE_MS);
-            if (ballAlpha <= 0) {
-              snowballs.length = 0;
-              puffs.length = 0;
-              sortedDirty = true;
-              fadeFrom = 0;
-              ballAlpha = 1;
-            }
-          }
-        }
-
-        if (!floorGrad || floorGradH !== H) {
-          floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
-          floorGrad.addColorStop(0, '#f5f9ff');
-          floorGrad.addColorStop(1, '#cfe0f2');
-          floorGradH = H;
-        }
+        const floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
+        floorGrad.addColorStop(0, '#f5f9ff');
+        floorGrad.addColorStop(1, '#cfe0f2');
         ctx.fillStyle = floorGrad;
         ctx.beginPath();
         ctx.moveTo(0, H);
@@ -2592,18 +2807,14 @@ open /Applications/OneDash.app</pre>
         ctx.closePath();
         ctx.fill();
 
-        if (sortedDirty) {
-          sortedDirty = false;
-          sortedBalls = snowballs.slice().sort((a, b) => a.tier - b.tier);
-          topBalls = new Set(sortedBalls.map((s) => s.parent).filter(Boolean));
-        }
-
-        ctx.globalAlpha = ballAlpha;
-        for (const b of sortedBalls) {
+        const sorted = snowballs.slice().sort((a, b) => a.tier - b.tier);
+        const parents = new Set(sorted.map((s) => s.parent).filter(Boolean));
+        for (const b of sorted) {
           drawSnowball(b);
-          if (b.tier >= 2 && !topBalls.has(b)) drawSnowmanAccessories(b);
+          if (b.tier >= 2 && !parents.has(b)) {
+            drawSnowmanAccessories(b);
+          }
         }
-        ctx.globalAlpha = 1;
 
         if (activeBall) drawSnowball(activeBall);
 
@@ -2692,7 +2903,14 @@ open /Applications/OneDash.app</pre>
         demo_badge: 'Demo',
         dm_cam_lbl: 'Live check',
         dm_cam_stop: 'Stop',
+        dm_lock_idle: 'Ready to lock',
         dm_lock_lbl: 'Locked',
+        dm_lock_wiping: 'Wiping safely...',
+        dm_lock_ready: 'All clean!',
+        dm_lock_unlocked: 'Unlocked!',
+        dm_lock_btn: 'Lock',
+        dm_unlock_btn: 'Unlock',
+        dm_replay_btn: 'Replay',
         dm_clip_1: 'Copied URL',
         dm_clip_2: 'Meeting notes',
         dm_clip_3: 'Duplicate skipped',
@@ -2721,7 +2939,8 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
         footer_issue: 'Report an Issue',
         footer_coffee: 'Buy me a coffee',
-        snow_hint: 'Sweep bottom snow to roll & stack a snowman'
+        snow_hint: 'Sweep bottom snow to roll & stack a snowman',
+        snow_reset: 'Reset'
       },
       vi: {
         page_title: 'OneDash — Tiện ích Menu Bar cho macOS',
@@ -2767,7 +2986,14 @@ open /Applications/OneDash.app</pre>
         demo_badge: 'Demo',
         dm_cam_lbl: 'Xem nhanh',
         dm_cam_stop: 'Tắt',
+        dm_lock_idle: 'Sẵn sàng khóa',
         dm_lock_lbl: 'Đã khóa',
+        dm_lock_wiping: 'Đang lau sạch...',
+        dm_lock_ready: 'Sạch bóng!',
+        dm_lock_unlocked: 'Đã mở khóa!',
+        dm_lock_btn: 'Khóa phím',
+        dm_unlock_btn: 'Mở khóa',
+        dm_replay_btn: 'Thử lại',
         dm_clip_1: 'Link vừa copy',
         dm_clip_2: 'Ghi chú họp',
         dm_clip_3: 'Tự lọc trùng',
@@ -2796,7 +3022,8 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
         footer_issue: 'Báo lỗi',
         footer_coffee: 'Mua cho tôi một ly cà phê',
-        snow_hint: 'Gạt tuyết dưới đáy để cuộn & xếp người tuyết'
+        snow_hint: 'Gạt tuyết dưới đáy để cuộn & xếp người tuyết',
+        snow_reset: 'Làm mới'
       },
       ru: {
         page_title: 'OneDash — Утилита для строки меню macOS',
@@ -2842,7 +3069,14 @@ open /Applications/OneDash.app</pre>
         demo_badge: 'Демо',
         dm_cam_lbl: 'Предпросмотр',
         dm_cam_stop: 'Стоп',
-        dm_lock_lbl: 'Блокировка',
+        dm_lock_idle: 'Готово к блоку',
+        dm_lock_lbl: 'Заблокировано',
+        dm_lock_wiping: 'Протираем...',
+        dm_lock_ready: 'Чисто!',
+        dm_lock_unlocked: 'Разблокировано!',
+        dm_lock_btn: 'Блокир.',
+        dm_unlock_btn: 'Разблок.',
+        dm_replay_btn: 'Повтор',
         dm_clip_1: 'Скопирована ссылка',
         dm_clip_2: 'Заметки',
         dm_clip_3: 'Дубль скрыт',
@@ -2871,7 +3105,8 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
         footer_issue: 'Сообщить об ошибке',
         footer_coffee: 'Угостить кофе',
-        snow_hint: 'Проведите по снегу внизу, чтобы слепить снеговика'
+        snow_hint: 'Проведите по снегу внизу, чтобы слепить снеговика',
+        snow_reset: 'Сброс'
       }
     };
 
@@ -2885,6 +3120,7 @@ open /Applications/OneDash.app</pre>
     const langOptions = document.querySelectorAll('.lang-option');
 
     const snowHint = document.getElementById('snowHint');
+    const snowResetBtn = document.getElementById('snowResetBtn');
 
     // ---------- Quick Mirror Live Camera (dùng chung cho Hero Panel & Flip Card) ----------
     const panelMockup = document.getElementById('panelMockup');
@@ -3026,6 +3262,133 @@ open /Applications/OneDash.app</pre>
       if (mirrorStream) stopMirror();
     });
 
+    // ---------- Interactive Clean Mode Demo (Khóa -> Lau khăn -> Click Unlock) ----------
+    const cleanDemoCard = document.getElementById('cleanDemoCard');
+    const dmCleanRoot = document.getElementById('dmCleanRoot');
+    const dmCleanStatus = document.getElementById('dmCleanStatus');
+    const dmCleanTogBtn = document.getElementById('dmCleanTogBtn');
+    const dmStartCleanBtn = document.getElementById('dmStartCleanBtn');
+    const dmStartCleanTxt = document.getElementById('dmStartCleanTxt');
+    const dmUnlockBtn = document.getElementById('dmUnlockBtn');
+    const dmUnlockTxt = document.getElementById('dmUnlockTxt');
+    const dmReplayBtn = document.getElementById('dmReplayBtn');
+    const dmReplayTxt = document.getElementById('dmReplayTxt');
+
+    let cleanPhase = 'idle'; // 'idle' | 'locked' | 'wiping' | 'ready' | 'unlocked'
+    let cleanTimers = [];
+    let cleanHovering = false;
+
+    function clearCleanTimers() {
+      cleanTimers.forEach((id) => clearTimeout(id));
+      cleanTimers = [];
+    }
+
+    function renderCleanDemoUI() {
+      if (!dmCleanRoot) return;
+      const dict = translations[currentLang];
+      const isLocked = cleanPhase === 'locked' || cleanPhase === 'wiping' || cleanPhase === 'ready';
+
+      dmCleanRoot.setAttribute('data-phase', cleanPhase);
+      dmCleanTogBtn.setAttribute('aria-checked', String(isLocked));
+
+      const statusKey = {
+        idle: 'dm_lock_idle',
+        locked: 'dm_lock_lbl',
+        wiping: 'dm_lock_wiping',
+        ready: 'dm_lock_ready',
+        unlocked: 'dm_lock_unlocked'
+      }[cleanPhase];
+
+      dmCleanStatus.textContent = dict[statusKey] || dict.dm_lock_lbl;
+      dmStartCleanTxt.textContent = dict.dm_lock_btn;
+      dmUnlockTxt.textContent = dict.dm_unlock_btn;
+      dmReplayTxt.textContent = dict.dm_replay_btn;
+    }
+
+    function startCleanSequence() {
+      clearCleanTimers();
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cleanPhase = 'locked';
+      renderCleanDemoUI();
+
+      if (reduceMotion) {
+        cleanPhase = 'ready';
+        renderCleanDemoUI();
+        return;
+      }
+
+      cleanTimers.push(setTimeout(() => {
+        cleanPhase = 'wiping';
+        renderCleanDemoUI();
+      }, 500));
+
+      cleanTimers.push(setTimeout(() => {
+        cleanPhase = 'ready';
+        renderCleanDemoUI();
+      }, 2650));
+    }
+
+    function unlockCleanDemo() {
+      clearCleanTimers();
+      cleanPhase = 'unlocked';
+      renderCleanDemoUI();
+    }
+
+    function resetCleanDemo() {
+      clearCleanTimers();
+      cleanPhase = 'idle';
+      renderCleanDemoUI();
+    }
+
+    if (cleanDemoCard && dmCleanRoot) {
+      dmCleanTogBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (cleanPhase === 'locked' || cleanPhase === 'wiping' || cleanPhase === 'ready') {
+          unlockCleanDemo();
+        } else {
+          startCleanSequence();
+        }
+      });
+
+      dmStartCleanBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startCleanSequence();
+      });
+
+      dmUnlockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        unlockCleanDemo();
+      });
+
+      dmReplayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startCleanSequence();
+      });
+
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      if (canHover) {
+        cleanDemoCard.addEventListener('mouseenter', () => {
+          cleanHovering = true;
+          if (cleanPhase === 'idle') startCleanSequence();
+        });
+        cleanDemoCard.addEventListener('mouseleave', () => {
+          cleanHovering = false;
+          if (!cleanDemoCard.classList.contains('is-flipped')) resetCleanDemo();
+        });
+      }
+
+      let wasFlipped = cleanDemoCard.classList.contains('is-flipped');
+      new MutationObserver(() => {
+        const isFlipped = cleanDemoCard.classList.contains('is-flipped');
+        if (isFlipped && !wasFlipped && cleanPhase === 'idle') {
+          startCleanSequence();
+        } else if (!isFlipped && wasFlipped && !cleanHovering) {
+          resetCleanDemo();
+        }
+        wasFlipped = isFlipped;
+      }).observe(cleanDemoCard, { attributes: true, attributeFilter: ['class'] });
+    }
+
     function closeLangMenu() {
       langDropdown.classList.remove('open');
       langTrigger.setAttribute('aria-expanded', 'false');
@@ -3050,7 +3413,9 @@ open /Applications/OneDash.app</pre>
       });
 
       renderMirrorUI();
+      renderCleanDemoUI();
       if (snowHint && dict.snow_hint) snowHint.textContent = dict.snow_hint;
+      if (snowResetBtn && dict.snow_reset) snowResetBtn.textContent = dict.snow_reset;
 
       langOptions.forEach((opt) => {
         const isActive = opt.dataset.lang === lang;
