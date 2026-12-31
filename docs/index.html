@@ -614,6 +614,7 @@
     }
 
     .panel:hover { animation-play-state: paused; transform: translateY(-4px); }
+    .panel.is-mirroring { animation: none; transform: none; }
 
     @keyframes panelFloat {
       0%, 100% { transform: translateY(0); }
@@ -663,6 +664,7 @@
       height: 6px;
       border-radius: 50%;
       background: #22c956;
+      flex-shrink: 0;
     }
 
     .live-dot::after {
@@ -703,6 +705,8 @@
 
     .row-title { font-size: 0.88rem; font-weight: 650; }
     .row-sub { font-size: 0.74rem; color: var(--muted); }
+    .row-sub.is-error { color: #b8443d; font-weight: 500; }
+    :root[data-theme="dark"] .row-sub.is-error { color: #ff9a92; }
 
     .play-btn {
       width: 28px;
@@ -715,10 +719,79 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.15s, transform 0.2s var(--ux-spring);
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.2s var(--ux-spring), opacity 0.15s;
     }
 
     .play-btn:hover { background: var(--accent-soft); transform: scale(1.08); }
+    .play-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .play-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .play-btn.active { color: #16120e; }
+
+    /* ---------- Live Camera Preview (Quick Mirror) ---------- */
+    .mirror-preview[hidden] { display: none; }
+
+    .mirror-preview {
+      position: relative;
+      margin-top: 11px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #121722;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .mirror-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+      transition: transform 0.2s ease;
+    }
+
+    .mirror-preview video.unmirrored,
+    .dm-cam-video.unmirrored { transform: scaleX(1); }
+
+    .mirror-live-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(12, 16, 27, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f4f7fb;
+      font-size: 0.68rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .mirror-flip-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(12, 16, 27, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.18s ease;
+    }
+
+    .mirror-flip-btn:hover { background: rgba(12, 16, 27, 0.92); transform: scale(1.06); }
 
     .toggle {
       width: 36px;
@@ -836,9 +909,7 @@
       transition: border-color 0.25s ease, box-shadow 0.28s ease, background 0.35s ease;
     }
 
-    .feature-front {
-      transform: rotateY(0deg) translateZ(1px);
-    }
+    .feature-front { transform: rotateY(0deg) translateZ(1px); }
 
     .feature-back {
       transform: rotateY(180deg) translateZ(1px);
@@ -881,13 +952,7 @@
       .hint-tap { display: inline; }
     }
 
-    .back-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .back-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .back-title { font-size: 0.87rem; font-weight: 700; color: var(--text); }
 
     .demo-badge {
@@ -931,9 +996,7 @@
       color: var(--muted);
       text-align: right;
     }
-    @media (hover: none) {
-      .back-tap-note { display: block; }
-    }
+    @media (hover: none) { .back-tap-note { display: block; } }
 
     /* Chỉ chạy animation demo khi card đang được lật để tiết kiệm CPU */
     .demo-stage *,
@@ -966,7 +1029,7 @@
     @keyframes dmCpu { 0%,100% { width: 22%; } 35% { width: 62%; } 65% { width: 34%; } 85% { width: 52%; } }
     @keyframes dmRam { 0%,100% { width: 68%; } 50% { width: 79%; } }
 
-    /* ----- Mini Demo 2: Quick Mirror ----- */
+    /* ----- Mini Demo 2: Quick Mirror (có hỗ trợ camera thật) ----- */
     .dm-cam { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .dm-cam-view {
       flex: 1;
@@ -980,6 +1043,20 @@
       justify-content: center;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .dm-cam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    .dm-cam-view.is-live .dm-cam-video { opacity: 1; }
+    .dm-cam-view.is-live .dm-avatar-head,
+    .dm-cam-view.is-live .dm-avatar-body,
+    .dm-cam-view.is-live .dm-cam-sweep { opacity: 0; }
     .dm-cam-led {
       position: absolute;
       top: 6px;
@@ -988,7 +1065,13 @@
       height: 6px;
       border-radius: 50%;
       background: #22c956;
+      z-index: 2;
       animation: dmLed 2.4s ease-in-out infinite;
+    }
+    .dm-cam-view.is-live .dm-cam-led {
+      animation: none !important;
+      opacity: 1;
+      box-shadow: 0 0 6px rgba(34, 201, 86, 0.9);
     }
     .dm-avatar-head {
       position: absolute;
@@ -997,12 +1080,14 @@
       height: 18px;
       border-radius: 50%;
       background: rgba(236, 243, 252, 0.78);
+      transition: opacity 0.2s ease;
     }
     .dm-avatar-body {
       width: 38px;
       height: 20px;
       border-radius: 20px 20px 0 0;
       background: rgba(236, 243, 252, 0.72);
+      transition: opacity 0.2s ease;
     }
     .dm-cam-sweep {
       position: absolute;
@@ -1011,7 +1096,7 @@
       transform: translateX(-100%);
       animation: dmSweep 2.4s ease-in-out infinite;
     }
-    .dm-cam-side { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.65rem; font-weight: 600; color: var(--muted); }
+    .dm-cam-side { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.65rem; font-weight: 600; color: var(--muted); flex-shrink: 0; }
     .dm-cam-btn {
       width: 30px;
       height: 30px;
@@ -1022,8 +1107,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.2s var(--ux-spring);
       animation: dmTap 2.4s ease-in-out infinite;
     }
+    .dm-cam-btn:hover { transform: scale(1.08); }
+    .dm-cam-btn:disabled { opacity: 0.55; cursor: wait; animation: none !important; }
+    .dm-cam-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      animation: none !important;
+    }
+    :root[data-theme="dark"] .dm-cam-btn.active { color: #16120e; }
     @keyframes dmLed { 0%,15%,90%,100% { opacity: 0.25; } 25%,80% { opacity: 1; } }
     @keyframes dmSweep { 0% { transform: translateX(-100%); } 55%,100% { transform: translateX(100%); } }
     @keyframes dmTap { 0%,80%,100% { transform: scale(1); } 10% { transform: scale(0.86); } }
@@ -1583,7 +1679,7 @@
 
       <!-- Mockup tương tác -->
       <div class="reveal" style="--reveal-delay: 120ms;">
-        <div class="panel" aria-label="OneDash Menu Bar Panel Preview">
+        <div class="panel" id="panelMockup" aria-label="OneDash Menu Bar Panel Preview">
           <div class="panel-head">
             <div class="panel-app">
               <span class="logo-box" aria-hidden="true">
@@ -1630,7 +1726,7 @@
             </div>
           </div>
 
-          <div class="panel-card">
+          <div class="panel-card" id="mirrorCard">
             <div class="row">
               <div class="row-left">
                 <span class="icon-circle" aria-hidden="true">
@@ -1644,9 +1740,23 @@
                   <div class="row-sub" id="mirrorSub">Click to Start</div>
                 </div>
               </div>
-              <button class="play-btn" id="mirrorBtn" type="button" aria-label="Start camera preview">
+              <button class="play-btn" id="mirrorBtn" type="button" aria-label="Start camera preview" aria-pressed="false">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <polygon points="6,4 20,12 6,20"/>
+                </svg>
+              </button>
+            </div>
+            <div class="mirror-preview" id="mirrorPreview" hidden>
+              <video id="mirrorVideo" autoplay playsinline muted></video>
+              <span class="mirror-live-badge">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span data-i18n="mirror_badge">Local only</span>
+              </span>
+              <button class="mirror-flip-btn" id="mirrorFlipBtn" type="button" aria-label="Flip horizontally" title="Flip horizontally">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/>
+                  <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
+                  <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
                 </svg>
               </button>
             </div>
@@ -1769,7 +1879,7 @@
           </div>
         </div>
 
-        <!-- 2. Quick Mirror -->
+        <!-- 2. Quick Mirror (cho phép bật camera thật ngay trong demo) -->
         <div class="feature-card reveal" style="--reveal-delay: 60ms;" tabindex="0" role="button" aria-expanded="false">
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
@@ -1788,19 +1898,20 @@
                 <span class="back-title" data-i18n="f2_title">Quick Mirror</span>
                 <span class="demo-badge" data-i18n="demo_badge">Demo</span>
               </div>
-              <div class="demo-stage" aria-hidden="true">
+              <div class="demo-stage">
                 <div class="dm-cam">
-                  <div class="dm-cam-view">
-                    <span class="dm-cam-led"></span>
-                    <span class="dm-avatar-head"></span>
-                    <span class="dm-avatar-body"></span>
-                    <span class="dm-cam-sweep"></span>
+                  <div class="dm-cam-view" id="dmCamView">
+                    <video class="dm-cam-video" id="mirrorCardVideo" autoplay playsinline muted></video>
+                    <span class="dm-cam-led" aria-hidden="true"></span>
+                    <span class="dm-avatar-head" aria-hidden="true"></span>
+                    <span class="dm-avatar-body" aria-hidden="true"></span>
+                    <span class="dm-cam-sweep" aria-hidden="true"></span>
                   </div>
                   <div class="dm-cam-side">
-                    <span class="dm-cam-btn">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
-                    </span>
-                    <span data-i18n="dm_cam_lbl">Live check</span>
+                    <button class="dm-cam-btn" id="mirrorCardBtn" type="button" aria-label="Start camera preview" aria-pressed="false">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+                    </button>
+                    <span id="dmCamLbl" data-i18n="dm_cam_lbl">Live check</span>
                   </div>
                 </div>
               </div>
@@ -2019,6 +2130,7 @@ open /Applications/OneDash.app</pre>
     const flipCards = document.querySelectorAll('.feature-card');
     flipCards.forEach((card) => {
       card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
         e.stopPropagation();
         const willFlip = !card.classList.contains('is-flipped');
         flipCards.forEach((c) => {
@@ -2031,6 +2143,7 @@ open /Applications/OneDash.app</pre>
         }
       });
       card.addEventListener('keydown', (e) => {
+        if (e.target !== card) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           card.click();
@@ -2526,7 +2639,15 @@ open /Applications/OneDash.app</pre>
         panel_live: 'Live',
         panel_mirror: 'Quick Mirror',
         mirror_idle: 'Click to Start',
-        mirror_active: 'Camera preview active',
+        mirror_loading: 'Requesting camera...',
+        mirror_active: 'Live · Runs locally in browser',
+        mirror_denied: 'Camera permission denied',
+        mirror_unavailable: 'No camera detected',
+        mirror_insecure: 'Open via HTTPS to use camera',
+        mirror_badge: 'Local only',
+        mirror_start_aria: 'Start camera preview',
+        mirror_stop_aria: 'Stop camera preview',
+        mirror_flip_aria: 'Flip horizontally',
         panel_clean: 'Clean Mode',
         panel_clean_sub: 'Lock keyboard',
         panel_window: 'Window Management',
@@ -2542,6 +2663,7 @@ open /Applications/OneDash.app</pre>
         card_tap_back: 'Tap again to flip back',
         demo_badge: 'Demo',
         dm_cam_lbl: 'Live check',
+        dm_cam_stop: 'Stop',
         dm_lock_lbl: 'Locked',
         dm_clip_1: 'Copied URL',
         dm_clip_2: 'Meeting notes',
@@ -2551,7 +2673,7 @@ open /Applications/OneDash.app</pre>
         f1_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.',
         f2_title: 'Quick Mirror',
         f2_desc: 'Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.',
-        f2_use: '<strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.',
+        f2_use: '<strong>How to use:</strong> Click the Play button next to Quick Mirror to turn on your live local camera preview, and click Stop to turn it off.',
         f3_title: 'Clean Mode (Keyboard Lock)',
         f3_desc: 'Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.',
         f3_use: '<strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.',
@@ -2593,7 +2715,15 @@ open /Applications/OneDash.app</pre>
         panel_live: 'Trực tiếp',
         panel_mirror: 'Gương nhanh',
         mirror_idle: 'Nhấn để mở camera',
-        mirror_active: 'Đang bật xem trước camera',
+        mirror_loading: 'Đang xin quyền camera...',
+        mirror_active: 'Đang phát · Chỉ xử lý trên máy bạn',
+        mirror_denied: 'Chưa được cấp quyền camera',
+        mirror_unavailable: 'Không tìm thấy camera',
+        mirror_insecure: 'Cần mở qua HTTPS để dùng camera',
+        mirror_badge: 'Chỉ cục bộ',
+        mirror_start_aria: 'Mở xem trước camera',
+        mirror_stop_aria: 'Tắt xem trước camera',
+        mirror_flip_aria: 'Lật ngang hình camera',
         panel_clean: 'Chế độ vệ sinh',
         panel_clean_sub: 'Khóa bàn phím',
         panel_window: 'Quản lý cửa sổ',
@@ -2609,6 +2739,7 @@ open /Applications/OneDash.app</pre>
         card_tap_back: 'Chạm lần nữa để lật lại',
         demo_badge: 'Demo',
         dm_cam_lbl: 'Xem nhanh',
+        dm_cam_stop: 'Tắt',
         dm_lock_lbl: 'Đã khóa',
         dm_clip_1: 'Link vừa copy',
         dm_clip_2: 'Ghi chú họp',
@@ -2618,7 +2749,7 @@ open /Applications/OneDash.app</pre>
         f1_use: '<strong>Cách dùng:</strong> Nhấn vào biểu tượng OneDash trên thanh menu bar bất kỳ lúc nào để xem nhanh tình trạng máy ngay ở đầu bảng.',
         f2_title: 'Quick Mirror (Soi camera nhanh)',
         f2_desc: 'Kiểm tra nhanh góc quay trước khi vào cuộc họp trực tuyến ngay trên thanh menu bar mà không cần mở ứng dụng nặng.',
-        f2_use: '<strong>Cách dùng:</strong> Nhấn nút Play cạnh mục Quick Mirror để mở xem trước, nhấn lại để tắt. Cấp quyền Camera ở lần dùng đầu tiên.',
+        f2_use: '<strong>Cách dùng:</strong> Nhấn nút Play cạnh Quick Mirror để bật camera xem trước trực tiếp trên máy bạn, và nhấn Dừng để tắt.',
         f3_title: 'Clean Mode (Khóa bàn phím)',
         f3_desc: 'Tạm khóa bàn phím vật lý để bạn thoải mái lau bụi, vệ sinh MacBook mà không lo bấm nhầm phím tắt hay nhảy nhạc.',
         f3_use: '<strong>Cách dùng:</strong> Gạt công tắc Clean Mode sang bật trước khi lau phím. Khi vệ sinh xong, nhấn biểu tượng OneDash trên thanh menu bar để mở khóa.',
@@ -2660,7 +2791,15 @@ open /Applications/OneDash.app</pre>
         panel_live: 'Онлайн',
         panel_mirror: 'Быстрое зеркало',
         mirror_idle: 'Нажмите для запуска',
-        mirror_active: 'Предпросмотр камеры активен',
+        mirror_loading: 'Запрос доступа к камере...',
+        mirror_active: 'В эфире · Только локально',
+        mirror_denied: 'Доступ к камере запрещён',
+        mirror_unavailable: 'Камера не найдена',
+        mirror_insecure: 'Для камеры нужен HTTPS',
+        mirror_badge: 'Локально',
+        mirror_start_aria: 'Включить предпросмотр камеры',
+        mirror_stop_aria: 'Выключить предпросмотр камеры',
+        mirror_flip_aria: 'Отразить по горизонтали',
         panel_clean: 'Режим чистки',
         panel_clean_sub: 'Блокировка клавиатуры',
         panel_window: 'Управление окнами',
@@ -2676,6 +2815,7 @@ open /Applications/OneDash.app</pre>
         card_tap_back: 'Нажмите ещё раз для возврата',
         demo_badge: 'Демо',
         dm_cam_lbl: 'Предпросмотр',
+        dm_cam_stop: 'Стоп',
         dm_lock_lbl: 'Блокировка',
         dm_clip_1: 'Скопирована ссылка',
         dm_clip_2: 'Заметки',
@@ -2685,7 +2825,7 @@ open /Applications/OneDash.app</pre>
         f1_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню, чтобы сразу увидеть текущие показатели в верхней части панели.',
         f2_title: 'Быстрое зеркало (Quick Mirror)',
         f2_desc: 'Быстро проверьте камеру и внешний вид перед онлайн-встречей прямо из строки меню без запуска тяжёлых программ.',
-        f2_use: '<strong>Как пользоваться:</strong> Нажмите кнопку запуска рядом с «Быстрое зеркало», чтобы открыть предпросмотр, и нажмите снова, чтобы выключить. При первом запуске разрешите доступ к камере.',
+        f2_use: '<strong>Как пользоваться:</strong> Нажмите Play рядом с «Быстрое зеркало», чтобы включить локальный предпросмотр камеры, и «Стоп», чтобы выключить.',
         f3_title: 'Режим чистки (блокировка клавиатуры)',
         f3_desc: 'Временно блокирует встроенную клавиатуру MacBook, чтобы спокойно протереть её от пыли без случайных нажатий и переключения музыки.',
         f3_use: '<strong>Как пользоваться:</strong> Включите переключатель «Режим чистки» перед уборкой. По завершении нажмите на значок OneDash в строке меню, чтобы разблокировать.',
@@ -2722,9 +2862,145 @@ open /Applications/OneDash.app</pre>
     const snowHint = document.getElementById('snowHint');
     const snowResetBtn = document.getElementById('snowResetBtn');
 
+    // ---------- Quick Mirror Live Camera (dùng chung cho Hero Panel & Flip Card) ----------
+    const panelMockup = document.getElementById('panelMockup');
     const mirrorBtn = document.getElementById('mirrorBtn');
     const mirrorSub = document.getElementById('mirrorSub');
-    let mirrorOn = false;
+    const mirrorPreview = document.getElementById('mirrorPreview');
+    const mirrorVideo = document.getElementById('mirrorVideo');
+    const mirrorFlipBtn = document.getElementById('mirrorFlipBtn');
+    const mirrorCardBtn = document.getElementById('mirrorCardBtn');
+    const mirrorCardVideo = document.getElementById('mirrorCardVideo');
+    const dmCamView = document.getElementById('dmCamView');
+    const dmCamLbl = document.getElementById('dmCamLbl');
+
+    const ICON_PLAY = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>';
+    const ICON_STOP = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+
+    let mirrorStream = null;
+    let mirrorState = 'idle'; // 'idle' | 'loading' | 'active' | 'denied' | 'unavailable' | 'insecure'
+    let mirrorFlipped = true;
+    let mirrorReqId = 0;
+
+    function renderMirrorUI() {
+      const dict = translations[currentLang];
+      const isLive = mirrorState === 'active';
+      const isLoading = mirrorState === 'loading';
+      const isError = mirrorState === 'denied' || mirrorState === 'unavailable' || mirrorState === 'insecure';
+
+      const subKey = {
+        idle: 'mirror_idle',
+        loading: 'mirror_loading',
+        active: 'mirror_active',
+        denied: 'mirror_denied',
+        unavailable: 'mirror_unavailable',
+        insecure: 'mirror_insecure'
+      }[mirrorState];
+
+      mirrorSub.textContent = dict[subKey] || dict.mirror_idle;
+      mirrorSub.classList.toggle('is-error', isError);
+
+      mirrorPreview.hidden = !isLive;
+      panelMockup.classList.toggle('is-mirroring', isLive);
+      dmCamView.classList.toggle('is-live', isLive);
+
+      [mirrorBtn, mirrorCardBtn].forEach((btn) => {
+        btn.disabled = isLoading;
+        btn.classList.toggle('active', isLive);
+        btn.setAttribute('aria-pressed', String(isLive));
+        btn.setAttribute('aria-label', isLive ? dict.mirror_stop_aria : dict.mirror_start_aria);
+        btn.innerHTML = isLive ? ICON_STOP : ICON_PLAY;
+      });
+
+      mirrorFlipBtn.setAttribute('aria-label', dict.mirror_flip_aria);
+      mirrorFlipBtn.setAttribute('title', dict.mirror_flip_aria);
+      dmCamLbl.textContent = isLive ? dict.dm_cam_stop : dict.dm_cam_lbl;
+
+      mirrorVideo.classList.toggle('unmirrored', !mirrorFlipped);
+      mirrorCardVideo.classList.toggle('unmirrored', !mirrorFlipped);
+    }
+
+    function stopMirror() {
+      mirrorReqId += 1;
+      if (mirrorStream) {
+        mirrorStream.getTracks().forEach((track) => track.stop());
+        mirrorStream = null;
+      }
+      mirrorVideo.srcObject = null;
+      mirrorCardVideo.srcObject = null;
+      mirrorState = 'idle';
+      renderMirrorUI();
+    }
+
+    async function startMirror() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        mirrorState = 'insecure';
+        renderMirrorUI();
+        return;
+      }
+
+      const reqId = ++mirrorReqId;
+      mirrorState = 'loading';
+      renderMirrorUI();
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 400 } },
+          audio: false
+        });
+
+        if (reqId !== mirrorReqId) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+
+        mirrorStream = stream;
+        mirrorVideo.srcObject = stream;
+        mirrorCardVideo.srcObject = stream;
+        mirrorVideo.play().catch(() => {});
+        mirrorCardVideo.play().catch(() => {});
+
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          videoTrack.addEventListener('ended', () => {
+            if (mirrorStream === stream) stopMirror();
+          });
+        }
+
+        mirrorState = 'active';
+        renderMirrorUI();
+      } catch (err) {
+        if (reqId !== mirrorReqId) return;
+        const name = err && err.name;
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          mirrorState = 'denied';
+        } else {
+          mirrorState = 'unavailable';
+        }
+        renderMirrorUI();
+      }
+    }
+
+    function toggleMirror() {
+      if (mirrorState === 'active' || mirrorState === 'loading') {
+        stopMirror();
+      } else {
+        startMirror();
+      }
+    }
+
+    mirrorBtn.addEventListener('click', toggleMirror);
+    mirrorCardBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMirror();
+    });
+    mirrorFlipBtn.addEventListener('click', () => {
+      mirrorFlipped = !mirrorFlipped;
+      renderMirrorUI();
+    });
+    window.addEventListener('pagehide', () => {
+      if (mirrorStream) stopMirror();
+    });
 
     function closeLangMenu() {
       langDropdown.classList.remove('open');
@@ -2749,7 +3025,7 @@ open /Applications/OneDash.app</pre>
         if (dict[key]) el.innerHTML = dict[key];
       });
 
-      mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
+      renderMirrorUI();
       if (snowHint && dict.snow_hint) snowHint.textContent = dict.snow_hint;
       if (snowResetBtn && dict.snow_reset) snowResetBtn.textContent = dict.snow_reset;
 
@@ -2808,12 +3084,6 @@ open /Applications/OneDash.app</pre>
         document.querySelectorAll('.win-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
       });
-    });
-
-    mirrorBtn.addEventListener('click', () => {
-      mirrorOn = !mirrorOn;
-      const dict = translations[currentLang];
-      mirrorSub.textContent = mirrorOn ? dict.mirror_active : dict.mirror_idle;
     });
 
     applyLanguage(currentLang);
