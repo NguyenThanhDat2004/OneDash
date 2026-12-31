@@ -148,9 +148,7 @@
       animation: none;
       mix-blend-mode: normal;
     }
-    ::view-transition-new(root) {
-      z-index: 9999;
-    }
+    ::view-transition-new(root) { z-index: 9999; }
 
     /* ---------- Ambient Background (Light nắng ấm / Dark mùa đông tuyết rơi) ---------- */
     .ambient-bg {
@@ -175,10 +173,7 @@
       animation: sunFloat 12s ease-in-out infinite alternate;
     }
 
-    :root[data-theme="dark"] .ambient-sun {
-      opacity: 0;
-      transform: scale(0.7) translateY(-40px);
-    }
+    :root[data-theme="dark"] .ambient-sun { opacity: 0; transform: scale(0.7) translateY(-40px); }
 
     @keyframes sunFloat {
       from { transform: translate(0, 0) scale(1); }
@@ -199,7 +194,6 @@
 
     :root[data-theme="dark"] .ambient-aurora { opacity: 1; }
 
-    /* Pause ambient motion while it is invisible (light mode) */
     :root:not([data-theme="dark"]) .ambient-aurora,
     :root:not([data-theme="dark"]) .ambient-sun { animation: none; }
 
@@ -219,9 +213,7 @@
       display: none;
     }
 
-    :root[data-theme="dark"] .snow-canvas {
-      display: block;
-    }
+    :root[data-theme="dark"] .snow-canvas { display: block; }
 
     .snow-hud {
       position: fixed;
@@ -265,9 +257,7 @@
       transition: background 0.15s ease;
     }
 
-    .snow-hud-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
+    .snow-hud-btn:hover { background: rgba(255, 255, 255, 0.22); }
 
     /* ---------- Layout ---------- */
     .container {
@@ -526,7 +516,7 @@
       transition-delay: var(--reveal-delay, 0ms);
     }
 
-    .reveal.in-view { opacity: 1; transform: translateY(0); }
+    .reveal.in-view { opacity: 1; transform: none; }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -675,7 +665,6 @@
       background: #22c956;
     }
 
-    /* Pulse ring uses transform/opacity only (compositor-friendly, no repaint) */
     .live-dot::after {
       content: "";
       position: absolute;
@@ -788,7 +777,7 @@
 
     .chevron { color: var(--muted); font-size: 0.9rem; }
 
-    /* ---------- Sections ---------- */
+    /* ---------- Sections & 3D Flip Feature Cards ---------- */
     section { scroll-margin-top: 76px; }
     h2 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 720; letter-spacing: -0.015em; margin-bottom: 20px; }
     .features { padding: 8px 0 60px; }
@@ -796,53 +785,430 @@
     .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
     .feature-card {
+      perspective: 1100px;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .feature-card-inner {
+      display: grid;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 236px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(.22, .68, .25, 1.04);
+      border-radius: 14px;
+    }
+
+    @media (hover: hover) {
+      .feature-card:hover .feature-card-inner,
+      .feature-card:focus-visible .feature-card-inner {
+        transform: rotateY(180deg);
+      }
+    }
+
+    .feature-card.is-flipped .feature-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .feature-card:focus-visible .feature-face {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--glass-rim), var(--card-shadow);
+    }
+
+    .feature-face {
+      grid-area: 1 / 1;
       display: flex;
       flex-direction: column;
       gap: 10px;
       position: relative;
       overflow: hidden;
-      isolation: isolate;
-      background: var(--glass-sheen), var(--surface);
-      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
+      background: var(--glass-sheen), var(--surface);
+      border: 1px solid var(--border);
       box-shadow: var(--glass-rim), var(--card-shadow);
-      transition: transform 0.28s var(--ux-ease), border-color 0.22s ease, box-shadow 0.28s ease, background 0.35s ease;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.28s ease, background 0.35s ease;
     }
 
-    /* Vệt sáng quét ngang khi rê chuột (chỉ chạy lúc hover) */
-    .feature-card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 55%;
-      height: 100%;
-      z-index: -1;
-      pointer-events: none;
-      background: linear-gradient(100deg, transparent, var(--glass-streak), transparent);
-      transform: translate3d(-180%, 0, 0) skewX(-14deg);
-      opacity: 0;
+    .feature-front {
+      transform: rotateY(0deg) translateZ(1px);
     }
 
-    .feature-card:hover::after {
-      opacity: 1;
-      transition: transform 0.85s var(--ux-ease), opacity 0.3s ease;
-      transform: translate3d(260%, 0, 0) skewX(-14deg);
+    .feature-back {
+      transform: rotateY(180deg) translateZ(1px);
+      background: var(--glass-sheen), var(--surface-soft);
+      border-color: var(--border-strong);
+      box-shadow: var(--glass-rim), var(--card-shadow-hover);
+      gap: 9px;
+      padding: 16px 18px;
     }
 
-    .feature-card:hover { transform: translateY(-4px); border-color: var(--border-strong); box-shadow: var(--glass-rim), var(--card-shadow-hover); }
-    .feature-card h3 { font-size: 0.99rem; font-weight: 680; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .feature-card p { font-size: 0.9rem; color: var(--muted); }
-    .feature-card .how-to {
+    .feature-front h3 {
+      font-size: 0.99rem;
+      font-weight: 680;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feature-front p { font-size: 0.9rem; color: var(--muted); }
+
+    .flip-cue {
       margin-top: auto;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
-      font-size: 0.84rem;
-      color: var(--howto-text);
-      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
     }
-    .feature-card .how-to strong { color: var(--accent); }
+
+    .flip-cue svg { flex-shrink: 0; }
+
+    .hint-tap { display: none; }
+    @media (hover: none) {
+      .hint-hover { display: none; }
+      .hint-tap { display: inline; }
+    }
+
+    .back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-title { font-size: 0.87rem; font-weight: 700; color: var(--text); }
+
+    .demo-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    :root[data-theme="dark"] .demo-badge { color: #16120e; }
+
+    .demo-stage {
+      height: 84px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-back .how-to {
+      margin-top: auto;
+      font-size: 0.81rem;
+      color: var(--howto-text);
+      line-height: 1.48;
+    }
+
+    .feature-back .how-to strong { color: var(--accent); }
+
+    .back-tap-note {
+      display: none;
+      font-size: 0.71rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    @media (hover: none) {
+      .back-tap-note { display: block; }
+    }
+
+    /* Chỉ chạy animation demo khi card đang được lật để tiết kiệm CPU */
+    .demo-stage *,
+    .demo-stage *::before,
+    .demo-stage *::after { animation-play-state: paused !important; }
+
+    @media (hover: hover) {
+      .feature-card:hover .demo-stage *,
+      .feature-card:hover .demo-stage *::before,
+      .feature-card:hover .demo-stage *::after,
+      .feature-card:focus-visible .demo-stage *,
+      .feature-card:focus-visible .demo-stage *::before,
+      .feature-card:focus-visible .demo-stage *::after { animation-play-state: running !important; }
+    }
+
+    .feature-card.is-flipped .demo-stage *,
+    .feature-card.is-flipped .demo-stage *::before,
+    .feature-card.is-flipped .demo-stage *::after { animation-play-state: running !important; }
+
+    /* ----- Mini Demo 1: System Monitor ----- */
+    .dm-mon { display: flex; flex-direction: column; gap: 7px; }
+    .dm-mon-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+    .dm-mon-live { display: inline-flex; align-items: center; gap: 4px; color: #22c956; }
+    .dm-mon-row { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 8px; font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+    .dm-track { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+    .dm-fill { display: block; height: 100%; border-radius: 99px; transform-origin: left center; }
+    .dm-cpu { background: var(--bar-cpu); animation: dmCpu 2.8s ease-in-out infinite; }
+    .dm-ram { background: var(--bar-ram); animation: dmRam 3.4s ease-in-out infinite; }
+    .dm-dsk { background: var(--bar-disk); width: 62%; }
+    @keyframes dmCpu { 0%,100% { width: 22%; } 35% { width: 62%; } 65% { width: 34%; } 85% { width: 52%; } }
+    @keyframes dmRam { 0%,100% { width: 68%; } 50% { width: 79%; } }
+
+    /* ----- Mini Demo 2: Quick Mirror ----- */
+    .dm-cam { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dm-cam-view {
+      flex: 1;
+      height: 60px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #273042, #181e2a);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dm-cam-led {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c956;
+      animation: dmLed 2.4s ease-in-out infinite;
+    }
+    .dm-avatar-head {
+      position: absolute;
+      top: 13px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(236, 243, 252, 0.78);
+    }
+    .dm-avatar-body {
+      width: 38px;
+      height: 20px;
+      border-radius: 20px 20px 0 0;
+      background: rgba(236, 243, 252, 0.72);
+    }
+    .dm-cam-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: dmSweep 2.4s ease-in-out infinite;
+    }
+    .dm-cam-side { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.65rem; font-weight: 600; color: var(--muted); }
+    .dm-cam-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: dmTap 2.4s ease-in-out infinite;
+    }
+    @keyframes dmLed { 0%,15%,90%,100% { opacity: 0.25; } 25%,80% { opacity: 1; } }
+    @keyframes dmSweep { 0% { transform: translateX(-100%); } 55%,100% { transform: translateX(100%); } }
+    @keyframes dmTap { 0%,80%,100% { transform: scale(1); } 10% { transform: scale(0.86); } }
+
+    /* ----- Mini Demo 3: Clean Mode ----- */
+    .dm-clean { display: flex; flex-direction: column; gap: 7px; }
+    .dm-clean-bar { display: flex; align-items: center; justify-content: space-between; font-size: 0.67rem; font-weight: 700; color: var(--accent); }
+    .dm-mini-tog {
+      width: 30px;
+      height: 16px;
+      border-radius: 99px;
+      background: var(--accent);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+    }
+    .dm-mini-tog span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      animation: dmTog 2.8s ease-in-out infinite;
+    }
+    .dm-kbd-wrap { position: relative; display: flex; flex-direction: column; gap: 3px; }
+    .dm-kbd-row { display: flex; gap: 3px; justify-content: center; }
+    .dm-key {
+      width: 20px;
+      height: 15px;
+      border-radius: 3px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+    }
+    .dm-key-wide { width: 64px; }
+    .dm-key-hit { animation: dmKeyPress 2.8s ease-in-out infinite; }
+    .dm-lock-pill {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .dm-lock-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      animation: dmLockPulse 2.8s ease-in-out infinite;
+    }
+    :root[data-theme="dark"] .dm-lock-badge { color: #16120e; }
+    @keyframes dmTog { 0%,10% { transform: translateX(0); } 25%,85% { transform: translateX(14px); } 100% { transform: translateX(0); } }
+    @keyframes dmKeyPress { 0%,38%,58%,100% { transform: translateY(0); } 48% { transform: translateY(1.5px); opacity: 0.6; } }
+    @keyframes dmLockPulse { 0%,15% { opacity: 0; transform: scale(0.6); } 28%,80% { opacity: 1; transform: scale(1); } 48% { transform: scale(1.16); } 100% { opacity: 0; transform: scale(0.6); } }
+
+    /* ----- Mini Demo 4: Window Management ----- */
+    .dm-win { display: flex; align-items: center; gap: 10px; }
+    .dm-screen {
+      flex: 1;
+      height: 60px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    .dm-win-box {
+      position: absolute;
+      border-radius: 4px;
+      background: var(--accent);
+      opacity: 0.88;
+      animation: dmSnap 4.8s cubic-bezier(.22, .8, .25, 1) infinite;
+    }
+    .dm-win-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; width: 68px; flex-shrink: 0; }
+    .dm-wp {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+    .dm-wp-l { animation: dmWpL 4.8s infinite; }
+    .dm-wp-c { animation: dmWpC 4.8s infinite; }
+    .dm-wp-m { animation: dmWpM 4.8s infinite; }
+    .dm-wp-r { animation: dmWpR 4.8s infinite; }
+    @keyframes dmSnap {
+      0%,20% { left: 4px; top: 4px; width: 44%; height: 50px; }
+      25%,45% { left: 22%; top: 7px; width: 56%; height: 44px; }
+      50%,70% { left: 4px; top: 4px; width: calc(100% - 8px); height: 50px; }
+      75%,95% { left: calc(56% - 4px); top: 4px; width: 44%; height: 50px; }
+      100% { left: 4px; top: 4px; width: 44%; height: 50px; }
+    }
+    @keyframes dmWpL { 0%,22% { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); } 25%,100% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } }
+    @keyframes dmWpC { 0%,22% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } 25%,47% { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); } 50%,100% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } }
+    @keyframes dmWpM { 0%,47% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } 50%,72% { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); } 75%,100% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } }
+    @keyframes dmWpR { 0%,72% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } 75%,97% { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); } 100% { background: var(--surface-soft); color: var(--muted); border-color: var(--border); } }
+
+    /* ----- Mini Demo 5: Clipboard History ----- */
+    .dm-clip { display: flex; flex-direction: column; gap: 5px; }
+    .dm-clip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .dm-clip-new {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      animation: dmClipSlide 3s ease-in-out infinite;
+    }
+    .dm-clip-dup { opacity: 0.5; text-decoration: line-through; animation: dmClipDup 3s ease-in-out infinite; }
+    @keyframes dmClipSlide { 0%,10% { opacity: 0; transform: translateY(-6px); } 25%,85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-4px); } }
+    @keyframes dmClipDup { 0%,45% { opacity: 0.65; } 70%,90% { opacity: 0.25; } 100% { opacity: 0.65; } }
+
+    /* ----- Mini Demo 6: Clean Floating Panel ----- */
+    .dm-panel { position: relative; height: 100%; display: flex; flex-direction: column; }
+    .dm-menubar {
+      height: 15px;
+      border-radius: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 7px;
+      gap: 5px;
+    }
+    .dm-mb-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); }
+    .dm-mb-icon {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: dmIconClick 3.4s ease-in-out infinite;
+    }
+    .dm-popover {
+      position: absolute;
+      top: 19px;
+      right: 4px;
+      width: 78px;
+      height: 44px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: dmPop 3.4s ease-in-out infinite;
+    }
+    .dm-pop-line { height: 5px; border-radius: 3px; background: var(--border-strong); opacity: 0.6; }
+    .dm-pop-line:first-child { width: 70%; background: var(--accent); opacity: 0.75; }
+    .dm-esc {
+      position: absolute;
+      left: 4px;
+      bottom: 1px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      animation: dmEsc 3.4s ease-in-out infinite;
+    }
+    @keyframes dmIconClick { 0%,80%,100% { transform: scale(1); } 10% { transform: scale(0.7); } }
+    @keyframes dmPop { 0%,10% { opacity: 0; transform: translateY(-6px) scale(0.92); } 22%,68% { opacity: 1; transform: translateY(0) scale(1); } 80%,100% { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+    @keyframes dmEsc { 0%,60%,85%,100% { transform: translateY(0); background: var(--surface-soft); color: var(--text); } 70% { transform: translateY(2px); background: var(--accent); color: #fff; border-color: var(--accent); } }
 
     .tag {
       font-size: 0.68rem;
@@ -963,7 +1329,8 @@
 
       .features { padding: 4px 0 40px; }
       .features-grid { grid-template-columns: 1fr; gap: 12px; }
-      .feature-card { padding: 16px; }
+      .feature-face { padding: 16px; }
+      .feature-card-inner { min-height: 224px; }
 
       .install { padding: 18px 16px; margin-bottom: 40px; }
       pre { font-size: 0.78rem; padding: 12px; }
@@ -1365,41 +1732,240 @@
     <section id="features" class="features">
       <h2 class="reveal" data-i18n="features_heading">Everything you need in one panel</h2>
       <div class="features-grid">
-        <div class="feature-card reveal" style="--reveal-delay: 0ms;">
-          <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
-          <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.</p>
-          <p class="how-to" data-i18n-html="f1_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.</p>
+
+        <!-- 1. Real-Time System Monitor -->
+        <div class="feature-card reveal" style="--reveal-delay: 0ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
+              <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f1_title">Real-Time System Monitor</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-mon">
+                  <div class="dm-mon-top">
+                    <span>OneDash</span>
+                    <span class="dm-mon-live"><span class="live-dot"></span><span data-i18n="panel_live">Live</span></span>
+                  </div>
+                  <div class="dm-mon-row"><span>CPU</span><div class="dm-track"><span class="dm-fill dm-cpu"></span></div></div>
+                  <div class="dm-mon-row"><span>RAM</span><div class="dm-track"><span class="dm-fill dm-ram"></span></div></div>
+                  <div class="dm-mon-row"><span>DISK</span><div class="dm-track"><span class="dm-fill dm-dsk"></span></div></div>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f1_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
 
-        <div class="feature-card reveal" style="--reveal-delay: 60ms;">
-          <h3 data-i18n="f2_title">Quick Mirror</h3>
-          <p data-i18n="f2_desc">Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.</p>
-          <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.</p>
+        <!-- 2. Quick Mirror -->
+        <div class="feature-card reveal" style="--reveal-delay: 60ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3 data-i18n="f2_title">Quick Mirror</h3>
+              <p data-i18n="f2_desc">Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f2_title">Quick Mirror</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-cam">
+                  <div class="dm-cam-view">
+                    <span class="dm-cam-led"></span>
+                    <span class="dm-avatar-head"></span>
+                    <span class="dm-avatar-body"></span>
+                    <span class="dm-cam-sweep"></span>
+                  </div>
+                  <div class="dm-cam-side">
+                    <span class="dm-cam-btn">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,5 19,12 7,19"/></svg>
+                    </span>
+                    <span data-i18n="dm_cam_lbl">Live check</span>
+                  </div>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f2_use"><strong>How to use:</strong> Click the Play button next to Quick Mirror to open the preview, and click again to turn it off. Allow Camera access on first use.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
 
-        <div class="feature-card reveal" style="--reveal-delay: 120ms;">
-          <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
-          <p data-i18n="f3_desc">Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.</p>
-          <p class="how-to" data-i18n-html="f3_use"><strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.</p>
+        <!-- 3. Clean Mode (Keyboard Lock) -->
+        <div class="feature-card reveal" style="--reveal-delay: 120ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
+              <p data-i18n="f3_desc">Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f3_title">Clean Mode (Keyboard Lock)</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-clean">
+                  <div class="dm-clean-bar">
+                    <span data-i18n="dm_lock_lbl">Locked</span>
+                    <div class="dm-mini-tog"><span></span></div>
+                  </div>
+                  <div class="dm-kbd-wrap">
+                    <div class="dm-kbd-row">
+                      <span class="dm-key"></span><span class="dm-key dm-key-hit"></span><span class="dm-key"></span><span class="dm-key"></span><span class="dm-key"></span>
+                    </div>
+                    <div class="dm-kbd-row">
+                      <span class="dm-key"></span><span class="dm-key dm-key-wide"></span><span class="dm-key"></span>
+                    </div>
+                    <div class="dm-lock-pill">
+                      <span class="dm-lock-badge">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f3_use"><strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
 
-        <div class="feature-card reveal" style="--reveal-delay: 0ms;">
-          <h3 data-i18n="f4_title">Window Management</h3>
-          <p data-i18n="f4_desc">Organize your workspace faster by snapping the active window into clean, balanced positions on screen.</p>
-          <p class="how-to" data-i18n-html="f4_use"><strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.</p>
+        <!-- 4. Window Management -->
+        <div class="feature-card reveal" style="--reveal-delay: 0ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3 data-i18n="f4_title">Window Management</h3>
+              <p data-i18n="f4_desc">Organize your workspace faster by snapping the active window into clean, balanced positions on screen.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f4_title">Window Management</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-win">
+                  <div class="dm-screen"><span class="dm-win-box"></span></div>
+                  <div class="dm-win-pills">
+                    <span class="dm-wp dm-wp-l">L</span>
+                    <span class="dm-wp dm-wp-c">C</span>
+                    <span class="dm-wp dm-wp-m">M</span>
+                    <span class="dm-wp dm-wp-r">R</span>
+                  </div>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f4_use"><strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
 
-        <div class="feature-card reveal" style="--reveal-delay: 60ms;">
-          <h3><span data-i18n="f5_title">Clipboard History</span> <span class="tag">v1.1.2</span></h3>
-          <p data-i18n="f5_desc">Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.</p>
-          <p class="how-to" data-i18n-html="f5_use"><strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.</p>
+        <!-- 5. Clipboard History -->
+        <div class="feature-card reveal" style="--reveal-delay: 60ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3><span data-i18n="f5_title">Clipboard History</span> <span class="tag">v1.1.2</span></h3>
+              <p data-i18n="f5_desc">Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f5_title">Clipboard History</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-clip">
+                  <div class="dm-clip-row dm-clip-new"><span data-i18n="dm_clip_1">Copied URL</span><span>✓</span></div>
+                  <div class="dm-clip-row"><span data-i18n="dm_clip_2">Meeting notes</span><span>›</span></div>
+                  <div class="dm-clip-row dm-clip-dup"><span data-i18n="dm_clip_3">Duplicate skipped</span><span>×</span></div>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f5_use"><strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
 
-        <div class="feature-card reveal" style="--reveal-delay: 120ms;">
-          <h3 data-i18n="f6_title">Clean Floating Panel</h3>
-          <p data-i18n="f6_desc">A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.</p>
-          <p class="how-to" data-i18n-html="f6_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.</p>
+        <!-- 6. Clean Floating Panel -->
+        <div class="feature-card reveal" style="--reveal-delay: 120ms;" tabindex="0" role="button" aria-expanded="false">
+          <div class="feature-card-inner">
+            <div class="feature-face feature-front">
+              <h3 data-i18n="f6_title">Clean Floating Panel</h3>
+              <p data-i18n="f6_desc">A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.</p>
+              <div class="flip-cue">
+                <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
+                <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-face feature-back">
+              <div class="back-head">
+                <span class="back-title" data-i18n="f6_title">Clean Floating Panel</span>
+                <span class="demo-badge" data-i18n="demo_badge">Demo</span>
+              </div>
+              <div class="demo-stage" aria-hidden="true">
+                <div class="dm-panel">
+                  <div class="dm-menubar">
+                    <span class="dm-mb-dot"></span>
+                    <span class="dm-mb-dot"></span>
+                    <span class="dm-mb-icon"></span>
+                  </div>
+                  <div class="dm-popover">
+                    <span class="dm-pop-line"></span>
+                    <span class="dm-pop-line"></span>
+                    <span class="dm-pop-line"></span>
+                  </div>
+                  <span class="dm-esc">Esc</span>
+                </div>
+              </div>
+              <p class="how-to" data-i18n-html="f6_use"><strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.</p>
+              <span class="back-tap-note" data-i18n="card_tap_back">Tap again to flip back</span>
+            </div>
+          </div>
         </div>
+
       </div>
     </section>
 
@@ -1448,6 +2014,38 @@ open /Applications/OneDash.app</pre>
     } else {
       revealEls.forEach((el) => el.classList.add('in-view'));
     }
+
+    // ---------- 3D Flip Cards (chạm/click trên Mobile & hỗ trợ phím Enter/Space) ----------
+    const flipCards = document.querySelectorAll('.feature-card');
+    flipCards.forEach((card) => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willFlip = !card.classList.contains('is-flipped');
+        flipCards.forEach((c) => {
+          c.classList.remove('is-flipped');
+          c.setAttribute('aria-expanded', 'false');
+        });
+        if (willFlip) {
+          card.classList.add('is-flipped');
+          card.setAttribute('aria-expanded', 'true');
+        }
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.feature-card')) {
+        flipCards.forEach((c) => {
+          c.classList.remove('is-flipped');
+          c.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
 
     // ---------- Dark Mode Toggle (#447) + Ripple Transition ----------
     const themeToggle = document.getElementById('themeToggle');
@@ -1504,15 +2102,15 @@ open /Applications/OneDash.app</pre>
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
-      const CELL = 4; // Độ rộng mỗi cột tuyết đọng (px)
+      const CELL = 4;
       let W = window.innerWidth;
       let H = window.innerHeight;
       let cols = 0;
       let snowDepth = new Float32Array(0);
 
       const flakes = [];
-      const snowballs = []; // Các quả cầu tuyết đã đặt yên / xếp chồng
-      const puffs = [];     // Bụi tuyết bay khi gạt
+      const snowballs = [];
+      const puffs = [];
       let activeBall = null;
 
       const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, speed: 0, moving: false };
@@ -1530,7 +2128,6 @@ open /Applications/OneDash.app</pre>
       }
 
       function resize() {
-        // Cap backing-store density: a 2x canvas is 4x the pixels to clear and fill every frame
         const dpr = 1;
         W = window.innerWidth;
         H = window.innerHeight;
@@ -1603,13 +2200,11 @@ open /Applications/OneDash.app</pre>
         }
       }
 
-      // Kiểm tra xem quả cầu tuyết đang giữ có thể xếp chồng lên quả cầu khác không
       function dropActiveBall() {
         if (!activeBall) return;
         const b = activeBall;
         activeBall = null;
 
-        // Tìm chồng tuyết gần nhất
         let stackTarget = null;
         let bestDist = 42;
         for (const s of snowballs) {
@@ -1627,18 +2222,15 @@ open /Applications/OneDash.app</pre>
           b.y = stackTarget.y - stackTarget.r * 0.72 - b.r * 0.72;
           b.parent = stackTarget;
           if (b.tier === 2 || b.tier === 3) {
-            // Đảm bảo luôn có 1 cái đầu tỉ lệ đẹp
             if (b.r > stackTarget.r * 0.88) b.r = stackTarget.r * 0.82;
             b.y = stackTarget.y - stackTarget.r * 0.72 - b.r * 0.72;
           }
           snowballs.push(b);
           spawnPuff(b.x, b.y + b.r * 0.5, 0);
         } else {
-          // Đặt xuống mặt đất tuyết
           b.tier = 1;
           b.y = groundY(b.x) - b.r * 0.68;
           snowballs.push(b);
-          // Giữ tối đa 18 quả để canvas luôn mượt
           while (snowballs.length > 18) snowballs.shift();
         }
       }
@@ -1668,7 +2260,6 @@ open /Applications/OneDash.app</pre>
         const nearSnow = clientY > gY - 58 && clientY <= H;
 
         if (nearSnow && pointer.speed > 1.5) {
-          // Gạt tuyết tại vị trí con trỏ
           const ci = Math.round(clientX / CELL);
           let scooped = 0;
           for (let o = -5; o <= 5; o++) {
@@ -1685,13 +2276,7 @@ open /Applications/OneDash.app</pre>
           if (scooped > 0.25) {
             spawnPuff(clientX, gY - 4, dx);
             if (!activeBall) {
-              activeBall = {
-                x: clientX,
-                y: gY - 10,
-                r: 9,
-                angle: 0,
-                tier: 1
-              };
+              activeBall = { x: clientX, y: gY - 10, r: 9, angle: 0, tier: 1 };
             }
           }
         }
@@ -1724,13 +2309,11 @@ open /Applications/OneDash.app</pre>
       function drawSnowball(b) {
         ctx.save();
         ctx.translate(b.x, b.y);
-        // Bóng đổ mềm dưới quả cầu
         ctx.fillStyle = 'rgba(0, 10, 30, 0.26)';
         ctx.beginPath();
         ctx.ellipse(0, b.r * 0.78, b.r * 0.82, b.r * 0.24, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Quả cầu tuyết có highlight 3D
         const grad = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.1, 0, 0, b.r);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(0.68, '#e8f1fb');
@@ -1740,7 +2323,6 @@ open /Applications/OneDash.app</pre>
         ctx.arc(0, 0, b.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Vết cuộn nhẹ
         if (b === activeBall) {
           ctx.rotate(b.angle);
           ctx.strokeStyle = 'rgba(170, 200, 232, 0.55)';
@@ -1756,24 +2338,19 @@ open /Applications/OneDash.app</pre>
         const r = topBall.r;
         const x = topBall.x;
         const y = topBall.y;
-
-        // Xác định người tuyết đã đủ 2 tầng hay 3 tầng
         const hasMiddle = topBall.parent;
 
-        // Khăn quàng đỏ ở cổ
         if (hasMiddle) {
           ctx.save();
           ctx.fillStyle = '#d9383a';
           ctx.beginPath();
           ctx.roundRect(x - r * 0.82, y + r * 0.62, r * 1.64, Math.max(6, r * 0.36), 4);
           ctx.fill();
-          // Đuôi khăn
           ctx.beginPath();
           ctx.roundRect(x + r * 0.25, y + r * 0.82, Math.max(5, r * 0.32), r * 0.95, 3);
           ctx.fill();
           ctx.restore();
 
-          // Cúc áo trên thân dưới
           ctx.fillStyle = '#232833';
           const btnY = topBall.parent.y;
           ctx.beginPath();
@@ -1782,14 +2359,12 @@ open /Applications/OneDash.app</pre>
           ctx.fill();
         }
 
-        // Mắt than
         ctx.fillStyle = '#1b2029';
         ctx.beginPath();
         ctx.arc(x - r * 0.32, y - r * 0.14, Math.max(1.8, r * 0.12), 0, Math.PI * 2);
         ctx.arc(x + r * 0.32, y - r * 0.14, Math.max(1.8, r * 0.12), 0, Math.PI * 2);
         ctx.fill();
 
-        // Mũi cà rốt
         ctx.fillStyle = '#f28b29';
         ctx.beginPath();
         ctx.moveTo(x, y - r * 0.02);
@@ -1798,7 +2373,6 @@ open /Applications/OneDash.app</pre>
         ctx.closePath();
         ctx.fill();
 
-        // Miệng cười chấm than
         ctx.fillStyle = '#1b2029';
         for (let i = -2; i <= 2; i++) {
           ctx.beginPath();
@@ -1806,7 +2380,6 @@ open /Applications/OneDash.app</pre>
           ctx.fill();
         }
 
-        // Mũ chóp đen cho người tuyết 3 tầng
         if (topBall.tier >= 3) {
           ctx.fillStyle = '#1d222e';
           ctx.fillRect(x - r * 0.85, y - r * 0.92, r * 1.7, Math.max(4, r * 0.22));
@@ -1816,7 +2389,6 @@ open /Applications/OneDash.app</pre>
         }
       }
 
-      // Loop runs only in Dark Mode, on a visible tab, capped at ~30 fps
       const FRAME_MS = 1000 / 30;
       let rafId = 0;
       let running = false;
@@ -1844,7 +2416,6 @@ open /Applications/OneDash.app</pre>
       function render() {
         ctx.clearRect(0, 0, W, H);
 
-        // 1. Vẽ lớp tuyết rơi (all flakes batched into one path, one fill call)
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         for (let i = 0; i < flakes.length; i++) {
@@ -1871,7 +2442,6 @@ open /Applications/OneDash.app</pre>
 
         smoothSnow();
 
-        // 2. Vẽ lớp tuyết đọng phía dưới
         const floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
         floorGrad.addColorStop(0, '#f5f9ff');
         floorGrad.addColorStop(1, '#cfe0f2');
@@ -1885,7 +2455,6 @@ open /Applications/OneDash.app</pre>
         ctx.closePath();
         ctx.fill();
 
-        // 3. Vẽ các quả cầu tuyết & phụ kiện người tuyết
         const sorted = snowballs.slice().sort((a, b) => a.tier - b.tier);
         const parents = new Set(sorted.map((s) => s.parent).filter(Boolean));
         for (const b of sorted) {
@@ -1895,11 +2464,8 @@ open /Applications/OneDash.app</pre>
           }
         }
 
-        if (activeBall) {
-          drawSnowball(activeBall);
-        }
+        if (activeBall) drawSnowball(activeBall);
 
-        // 4. Vẽ bụi tuyết bay khi gạt
         for (let i = puffs.length - 1; i >= 0; i--) {
           const p = puffs[i];
           p.x += p.vx;
@@ -1971,6 +2537,15 @@ open /Applications/OneDash.app</pre>
         panel_clip: 'Clipboard History',
         panel_clip_sub: 'Recent items & quick popup',
         features_heading: 'Everything you need in one panel',
+        card_flip_hint: 'Hover for demo',
+        card_tap_hint: 'Tap for demo',
+        card_tap_back: 'Tap again to flip back',
+        demo_badge: 'Demo',
+        dm_cam_lbl: 'Live check',
+        dm_lock_lbl: 'Locked',
+        dm_clip_1: 'Copied URL',
+        dm_clip_2: 'Meeting notes',
+        dm_clip_3: 'Duplicate skipped',
         f1_title: 'Real-Time System Monitor',
         f1_desc: "Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.",
         f1_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.',
@@ -2029,6 +2604,15 @@ open /Applications/OneDash.app</pre>
         panel_clip: 'Lịch sử Clipboard',
         panel_clip_sub: 'Các mục gần đây & xem nhanh',
         features_heading: 'Mọi công cụ cần thiết trong một bảng',
+        card_flip_hint: 'Đưa chuột xem demo',
+        card_tap_hint: 'Chạm xem demo',
+        card_tap_back: 'Chạm lần nữa để lật lại',
+        demo_badge: 'Demo',
+        dm_cam_lbl: 'Xem nhanh',
+        dm_lock_lbl: 'Đã khóa',
+        dm_clip_1: 'Link vừa copy',
+        dm_clip_2: 'Ghi chú họp',
+        dm_clip_3: 'Tự lọc trùng',
         f1_title: 'Giám sát hệ thống thời gian thực',
         f1_desc: 'Theo dõi trực tiếp mức sử dụng CPU, bộ nhớ RAM và dung lượng ổ đĩa của máy Mac qua các thanh hiển thị trực quan, dễ nhìn.',
         f1_use: '<strong>Cách dùng:</strong> Nhấn vào biểu tượng OneDash trên thanh menu bar bất kỳ lúc nào để xem nhanh tình trạng máy ngay ở đầu bảng.',
@@ -2087,6 +2671,15 @@ open /Applications/OneDash.app</pre>
         panel_clip: 'Буфер обмена',
         panel_clip_sub: 'Недавние записи и быстрый просмотр',
         features_heading: 'Всё необходимое в одной панели',
+        card_flip_hint: 'Наведите для демо',
+        card_tap_hint: 'Нажмите для демо',
+        card_tap_back: 'Нажмите ещё раз для возврата',
+        demo_badge: 'Демо',
+        dm_cam_lbl: 'Предпросмотр',
+        dm_lock_lbl: 'Блокировка',
+        dm_clip_1: 'Скопирована ссылка',
+        dm_clip_2: 'Заметки',
+        dm_clip_3: 'Дубль скрыт',
         f1_title: 'Мониторинг системы в реальном времени',
         f1_desc: 'Отслеживайте загрузку процессора (CPU), памяти (RAM) и свободное место на диске по наглядным шкалам.',
         f1_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню, чтобы сразу увидеть текущие показатели в верхней части панели.',
@@ -2191,7 +2784,13 @@ open /Applications/OneDash.app</pre>
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeLangMenu();
+      if (e.key === 'Escape') {
+        closeLangMenu();
+        flipCards.forEach((c) => {
+          c.classList.remove('is-flipped');
+          c.setAttribute('aria-expanded', 'false');
+        });
+      }
     });
 
     const cleanToggle = document.getElementById('cleanToggle');
