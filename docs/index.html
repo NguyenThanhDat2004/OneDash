@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://nguyenthanhdat2004.github.io/OneDash/" />
   <meta property="og:image" content="https://github.com/user-attachments/assets/026417b7-2f71-4ea7-a203-c2b3b82096f9" />
 
-  <!-- Tránh nháy sáng khi tải trang ở chế độ Dark Mode -->
+  <!-- Tránh nháy sáng / nháy tuyết khi tải trang theo theme & ngôn ngữ đã lưu -->
   <script>
     (function () {
       var saved = localStorage.getItem('onedash_theme');
@@ -23,6 +23,10 @@
         document.documentElement.setAttribute('data-theme', saved);
       } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      var savedLang = localStorage.getItem('onedash_lang');
+      if (savedLang === 'en' || savedLang === 'vi' || savedLang === 'ru') {
+        document.documentElement.lang = savedLang;
       }
     })();
   </script>
@@ -151,7 +155,7 @@
     }
     ::view-transition-new(root) { z-index: 9999; }
 
-    /* ---------- Ambient Background (Light nắng ấm / Dark mùa đông tuyết rơi) ---------- */
+    /* ---------- Ambient Background (Light nắng ấm / Dark bầu trời đêm) ---------- */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -203,7 +207,7 @@
       100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
     }
 
-    /* ---------- Canvas Tuyết Rơi & Mini-game Người Tuyết (Dark Mode) ---------- */
+    /* ---------- Canvas Tuyết Rơi & Mini-game Người Tuyết (Dark Mode + EN/RU) ---------- */
     .snow-canvas {
       position: fixed;
       inset: 0;
@@ -214,7 +218,8 @@
       display: none;
     }
 
-    :root[data-theme="dark"] .snow-canvas { display: block; }
+    :root[data-theme="dark"][lang="en"] .snow-canvas,
+    :root[data-theme="dark"][lang="ru"] .snow-canvas { display: block; }
 
     .snow-hud {
       position: fixed;
@@ -224,7 +229,7 @@
       display: none;
       align-items: center;
       gap: 10px;
-      padding: 7px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       background: rgba(21, 27, 43, 0.82);
       border: 1px solid rgba(200, 225, 255, 0.28);
@@ -239,7 +244,8 @@
       transition: opacity 0.35s ease, transform 0.35s var(--ux-ease);
     }
 
-    :root[data-theme="dark"] .snow-hud {
+    :root[data-theme="dark"][lang="en"] .snow-hud,
+    :root[data-theme="dark"][lang="ru"] .snow-hud {
       display: inline-flex;
       opacity: 1;
       transform: translateY(0);
@@ -1598,7 +1604,7 @@
       .install { padding: 18px 16px; margin-bottom: 40px; }
       pre { font-size: 0.78rem; padding: 12px; }
 
-      .snow-hud { right: 10px; left: 10px; bottom: 10px; justify-content: space-between; font-size: 0.72rem; }
+      .snow-hud { right: 10px; left: 10px; bottom: 10px; justify-content: center; text-align: center; font-size: 0.72rem; }
       footer { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
 
@@ -1621,7 +1627,7 @@
     <div class="ambient-aurora"></div>
   </div>
 
-  <!-- Canvas tuyết rơi đọng lại & mini-game người tuyết (chỉ hiện trong Dark Mode) -->
+  <!-- Canvas tuyết rơi đọng lại & mini-game người tuyết (chỉ hiện trong Dark Mode khi chọn Anh / Nga) -->
   <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
   <div class="snow-hud" id="snowHud">
     <span id="snowHint">Sweep bottom snow to roll a snowman ☃️</span>
@@ -2432,13 +2438,15 @@ open /Applications/OneDash.app</pre>
       }).catch(() => {});
     });
 
-    // ---------- Mini-game Tuyết Rơi Đọng Lại & Nặn Người Tuyết (Dark Mode) ----------
+    // ---------- Mini-game Tuyết Rơi Đọng Lại & Nặn Người Tuyết (Dark Mode + EN/RU) ----------
     (function initSnowGame() {
       const canvas = document.getElementById('snowCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
       const CELL = 4;
+      const SNOWMAN_CLEAR_DELAY = 3000;
+      const SNOWMAN_FADE_MS = 500;
       let W = window.innerWidth;
       let H = window.innerHeight;
       let cols = 0;
@@ -2452,29 +2460,17 @@ open /Applications/OneDash.app</pre>
       const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, speed: 0, moving: false };
       let idleTimer = null;
 
-      const IDLE_RESET_MS = 3000;
-      const FADE_MS = 450;
-      let lastPlayAt = -Infinity;
-      let fadeFrom = 0;
-      let ballAlpha = 1;
-
-      function markPlay() {
-        lastPlayAt = performance.now();
-        fadeFrom = 0;
-        ballAlpha = 1;
-      }
-
-      function isDarkMode() {
-        return document.documentElement.getAttribute('data-theme') === 'dark';
-      }
-
-      function seedProfile(i) {
-        const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
-        return Math.max(8, 22 + wave);
+      function isSnowEnabled() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const lang = document.documentElement.lang;
+        return isDark && (lang === 'en' || lang === 'ru');
       }
 
       function seedSnowFloor() {
-        for (let i = 0; i < cols; i++) snowDepth[i] = seedProfile(i);
+        for (let i = 0; i < cols; i++) {
+          const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
+          snowDepth[i] = Math.max(8, 22 + wave);
+        }
       }
 
       function resize() {
@@ -2550,14 +2546,26 @@ open /Applications/OneDash.app</pre>
         }
       }
 
+      function getSnowmanGroup(topBall) {
+        const group = [];
+        let cur = topBall;
+        while (cur) {
+          group.push(cur);
+          cur = cur.parent;
+        }
+        return group;
+      }
+
       function dropActiveBall() {
         if (!activeBall) return;
         const b = activeBall;
         activeBall = null;
+        const now = performance.now();
 
         let stackTarget = null;
         let bestDist = 42;
         for (const s of snowballs) {
+          if (s.clearAt !== undefined && now >= s.clearAt) continue;
           if (Math.abs(s.x - b.x) < bestDist) {
             if (!stackTarget || s.y < stackTarget.y) {
               stackTarget = s;
@@ -2577,6 +2585,9 @@ open /Applications/OneDash.app</pre>
           }
           snowballs.push(b);
           spawnPuff(b.x, b.y + b.r * 0.5, 0);
+
+          const clearAt = now + SNOWMAN_CLEAR_DELAY;
+          getSnowmanGroup(b).forEach((m) => { m.clearAt = clearAt; });
         } else {
           b.tier = 1;
           b.y = groundY(b.x) - b.r * 0.68;
@@ -2586,7 +2597,7 @@ open /Applications/OneDash.app</pre>
       }
 
       function handleMove(clientX, clientY) {
-        if (!isDarkMode()) return;
+        if (!isSnowEnabled()) return;
         if (pointer.lastX < -100) {
           pointer.lastX = clientX;
           pointer.lastY = clientY;
@@ -2624,7 +2635,6 @@ open /Applications/OneDash.app</pre>
           }
 
           if (scooped > 0.25) {
-            markPlay();
             spawnPuff(clientX, gY - 4, dx);
             if (!activeBall) {
               activeBall = { x: clientX, y: gY - 10, r: 9, angle: 0, tier: 1 };
@@ -2633,13 +2643,21 @@ open /Applications/OneDash.app</pre>
         }
 
         if (activeBall) {
-          markPlay();
           activeBall.x = Math.max(24, Math.min(W - 24, clientX));
           const targetY = Math.min(clientY, groundY(activeBall.x) - activeBall.r * 0.65);
           activeBall.y += (targetY - activeBall.y) * 0.45;
           activeBall.angle += dx * 0.06;
           if (nearSnow && activeBall.r < 34) {
             activeBall.r = Math.min(34, activeBall.r + Math.abs(dx) * 0.045);
+          }
+
+          const now = performance.now();
+          for (const s of snowballs) {
+            const hasChild = snowballs.some((c) => c.parent === s);
+            if (!hasChild && s.tier === 2 && s.clearAt !== undefined && now < s.clearAt && Math.abs(s.x - activeBall.x) < 60) {
+              const extended = now + SNOWMAN_CLEAR_DELAY;
+              getSnowmanGroup(s).forEach((m) => { m.clearAt = extended; });
+            }
           }
         }
       }
@@ -2742,22 +2760,29 @@ open /Applications/OneDash.app</pre>
         rafId = requestAnimationFrame(loop);
         if (ts - lastFrame < FRAME_MS) return;
         lastFrame = ts;
-        render(ts);
+        render();
       }
 
       function syncRunning() {
-        const shouldRun = isDarkMode() && !document.hidden;
+        const shouldRun = isSnowEnabled() && !document.hidden;
         if (shouldRun && !running) {
           running = true;
+          lastFrame = 0;
           rafId = requestAnimationFrame(loop);
         } else if (!shouldRun && running) {
           running = false;
           cancelAnimationFrame(rafId);
         }
+        if (!isSnowEnabled()) {
+          clearTimeout(idleTimer);
+          activeBall = null;
+          ctx.clearRect(0, 0, W, H);
+        }
       }
 
-      function render(ts) {
+      function render() {
         ctx.clearRect(0, 0, W, H);
+        const now = performance.now();
 
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
@@ -2785,20 +2810,6 @@ open /Applications/OneDash.app</pre>
 
         smoothSnow();
 
-        // Ngừng chơi 3 giây: người tuyết mờ dần rồi biến mất, nền tuyết tự phẳng lại
-        if (!activeBall && ts - lastPlayAt > IDLE_RESET_MS) {
-          for (let i = 0; i < cols; i++) snowDepth[i] += (seedProfile(i) - snowDepth[i]) * 0.06;
-          if (snowballs.length) {
-            if (!fadeFrom) fadeFrom = ts;
-            ballAlpha = Math.max(0, 1 - (ts - fadeFrom) / FADE_MS);
-            if (ballAlpha <= 0) {
-              snowballs.length = 0;
-              fadeFrom = 0;
-              ballAlpha = 1;
-            }
-          }
-        }
-
         const floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
         floorGrad.addColorStop(0, '#f5f9ff');
         floorGrad.addColorStop(1, '#cfe0f2');
@@ -2812,16 +2823,30 @@ open /Applications/OneDash.app</pre>
         ctx.closePath();
         ctx.fill();
 
+        for (let i = snowballs.length - 1; i >= 0; i--) {
+          const b = snowballs[i];
+          if (b.clearAt !== undefined && now - b.clearAt >= SNOWMAN_FADE_MS) {
+            spawnPuff(b.x, b.y, 0);
+            addSnowAt(b.x, b.r * 0.45);
+            snowballs.splice(i, 1);
+          }
+        }
+
         const sorted = snowballs.slice().sort((a, b) => a.tier - b.tier);
         const parents = new Set(sorted.map((s) => s.parent).filter(Boolean));
-        ctx.globalAlpha = ballAlpha;
         for (const b of sorted) {
+          let alpha = 1;
+          if (b.clearAt !== undefined && now > b.clearAt) {
+            alpha = Math.max(0, 1 - (now - b.clearAt) / SNOWMAN_FADE_MS);
+          }
+          ctx.save();
+          ctx.globalAlpha = alpha;
           drawSnowball(b);
           if (b.tier >= 2 && !parents.has(b)) {
             drawSnowmanAccessories(b);
           }
+          ctx.restore();
         }
-        ctx.globalAlpha = 1;
 
         if (activeBall) drawSnowball(activeBall);
 
@@ -2849,7 +2874,7 @@ open /Applications/OneDash.app</pre>
       document.addEventListener('visibilitychange', syncRunning);
       new MutationObserver(syncRunning).observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme']
+        attributeFilter: ['data-theme', 'lang']
       });
     })();
 
