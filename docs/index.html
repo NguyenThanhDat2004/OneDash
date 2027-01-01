@@ -246,20 +246,6 @@
       pointer-events: auto;
     }
 
-    .snow-hud-btn {
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(200, 225, 255, 0.32);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .snow-hud-btn:hover { background: rgba(255, 255, 255, 0.22); }
-
     /* ---------- Layout ---------- */
     .container {
       width: 100%;
@@ -1639,7 +1625,6 @@
   <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
   <div class="snow-hud" id="snowHud">
     <span id="snowHint">Sweep bottom snow to roll a snowman ☃️</span>
-    <button class="snow-hud-btn" id="snowResetBtn" type="button">Reset</button>
   </div>
 
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
@@ -2450,7 +2435,6 @@ open /Applications/OneDash.app</pre>
     // ---------- Mini-game Tuyết Rơi Đọng Lại & Nặn Người Tuyết (Dark Mode) ----------
     (function initSnowGame() {
       const canvas = document.getElementById('snowCanvas');
-      const resetBtn = document.getElementById('snowResetBtn');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
@@ -2468,15 +2452,29 @@ open /Applications/OneDash.app</pre>
       const pointer = { x: -999, y: -999, lastX: -999, lastY: -999, speed: 0, moving: false };
       let idleTimer = null;
 
+      const IDLE_RESET_MS = 3000;
+      const FADE_MS = 450;
+      let lastPlayAt = -Infinity;
+      let fadeFrom = 0;
+      let ballAlpha = 1;
+
+      function markPlay() {
+        lastPlayAt = performance.now();
+        fadeFrom = 0;
+        ballAlpha = 1;
+      }
+
       function isDarkMode() {
         return document.documentElement.getAttribute('data-theme') === 'dark';
       }
 
+      function seedProfile(i) {
+        const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
+        return Math.max(8, 22 + wave);
+      }
+
       function seedSnowFloor() {
-        for (let i = 0; i < cols; i++) {
-          const wave = Math.sin(i * 0.045) * 4 + Math.cos(i * 0.017) * 5;
-          snowDepth[i] = Math.max(8, 22 + wave);
-        }
+        for (let i = 0; i < cols; i++) snowDepth[i] = seedProfile(i);
       }
 
       function resize() {
@@ -2626,6 +2624,7 @@ open /Applications/OneDash.app</pre>
           }
 
           if (scooped > 0.25) {
+            markPlay();
             spawnPuff(clientX, gY - 4, dx);
             if (!activeBall) {
               activeBall = { x: clientX, y: gY - 10, r: 9, angle: 0, tier: 1 };
@@ -2634,6 +2633,7 @@ open /Applications/OneDash.app</pre>
         }
 
         if (activeBall) {
+          markPlay();
           activeBall.x = Math.max(24, Math.min(W - 24, clientX));
           const targetY = Math.min(clientY, groundY(activeBall.x) - activeBall.r * 0.65);
           activeBall.y += (targetY - activeBall.y) * 0.45;
@@ -2648,15 +2648,6 @@ open /Applications/OneDash.app</pre>
       window.addEventListener('pointerup', () => { if (activeBall) dropActiveBall(); }, { passive: true });
       window.addEventListener('pointercancel', () => { if (activeBall) dropActiveBall(); }, { passive: true });
       window.addEventListener('resize', resize);
-
-      if (resetBtn) {
-        resetBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          snowballs.length = 0;
-          activeBall = null;
-          seedSnowFloor();
-        });
-      }
 
       function drawSnowball(b) {
         ctx.save();
@@ -2751,7 +2742,7 @@ open /Applications/OneDash.app</pre>
         rafId = requestAnimationFrame(loop);
         if (ts - lastFrame < FRAME_MS) return;
         lastFrame = ts;
-        render();
+        render(ts);
       }
 
       function syncRunning() {
@@ -2765,7 +2756,7 @@ open /Applications/OneDash.app</pre>
         }
       }
 
-      function render() {
+      function render(ts) {
         ctx.clearRect(0, 0, W, H);
 
         ctx.fillStyle = '#ffffff';
@@ -2794,6 +2785,20 @@ open /Applications/OneDash.app</pre>
 
         smoothSnow();
 
+        // Ngừng chơi 3 giây: người tuyết mờ dần rồi biến mất, nền tuyết tự phẳng lại
+        if (!activeBall && ts - lastPlayAt > IDLE_RESET_MS) {
+          for (let i = 0; i < cols; i++) snowDepth[i] += (seedProfile(i) - snowDepth[i]) * 0.06;
+          if (snowballs.length) {
+            if (!fadeFrom) fadeFrom = ts;
+            ballAlpha = Math.max(0, 1 - (ts - fadeFrom) / FADE_MS);
+            if (ballAlpha <= 0) {
+              snowballs.length = 0;
+              fadeFrom = 0;
+              ballAlpha = 1;
+            }
+          }
+        }
+
         const floorGrad = ctx.createLinearGradient(0, H - 70, 0, H);
         floorGrad.addColorStop(0, '#f5f9ff');
         floorGrad.addColorStop(1, '#cfe0f2');
@@ -2809,12 +2814,14 @@ open /Applications/OneDash.app</pre>
 
         const sorted = snowballs.slice().sort((a, b) => a.tier - b.tier);
         const parents = new Set(sorted.map((s) => s.parent).filter(Boolean));
+        ctx.globalAlpha = ballAlpha;
         for (const b of sorted) {
           drawSnowball(b);
           if (b.tier >= 2 && !parents.has(b)) {
             drawSnowmanAccessories(b);
           }
         }
+        ctx.globalAlpha = 1;
 
         if (activeBall) drawSnowball(activeBall);
 
@@ -2939,8 +2946,7 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
         footer_issue: 'Report an Issue',
         footer_coffee: 'Buy me a coffee',
-        snow_hint: 'Sweep bottom snow to roll & stack a snowman',
-        snow_reset: 'Reset'
+        snow_hint: 'Sweep bottom snow to roll & stack a snowman'
       },
       vi: {
         page_title: 'OneDash — Tiện ích Menu Bar cho macOS',
@@ -3022,8 +3028,7 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
         footer_issue: 'Báo lỗi',
         footer_coffee: 'Mua cho tôi một ly cà phê',
-        snow_hint: 'Gạt tuyết dưới đáy để cuộn & xếp người tuyết',
-        snow_reset: 'Làm mới'
+        snow_hint: 'Gạt tuyết dưới đáy để cuộn & xếp người tuyết'
       },
       ru: {
         page_title: 'OneDash — Утилита для строки меню macOS',
@@ -3105,8 +3110,7 @@ open /Applications/OneDash.app</pre>
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
         footer_issue: 'Сообщить об ошибке',
         footer_coffee: 'Угостить кофе',
-        snow_hint: 'Проведите по снегу внизу, чтобы слепить снеговика',
-        snow_reset: 'Сброс'
+        snow_hint: 'Проведите по снегу внизу, чтобы слепить снеговика'
       }
     };
 
@@ -3120,7 +3124,6 @@ open /Applications/OneDash.app</pre>
     const langOptions = document.querySelectorAll('.lang-option');
 
     const snowHint = document.getElementById('snowHint');
-    const snowResetBtn = document.getElementById('snowResetBtn');
 
     // ---------- Quick Mirror Live Camera (dùng chung cho Hero Panel & Flip Card) ----------
     const panelMockup = document.getElementById('panelMockup');
@@ -3415,7 +3418,6 @@ open /Applications/OneDash.app</pre>
       renderMirrorUI();
       renderCleanDemoUI();
       if (snowHint && dict.snow_hint) snowHint.textContent = dict.snow_hint;
-      if (snowResetBtn && dict.snow_reset) snowResetBtn.textContent = dict.snow_reset;
 
       langOptions.forEach((opt) => {
         const isActive = opt.dataset.lang === lang;
