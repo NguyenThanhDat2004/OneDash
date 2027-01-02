@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OneDash — Native macOS Menu Bar Utility</title>
-  <meta name="description" content="A lightweight macOS menu bar utility combining real-time system monitoring (CPU/RAM/Disk), keyboard cleaning lock, window management, quick mirror, and clipboard history." />
+  <meta name="description" content="Free, open-source (MIT) macOS menu bar utility combining real-time CPU/RAM/Disk monitoring (Mach/BSD), Clean Mode keyboard lock (CGEventTap), window management, Quick Mirror, and clipboard history." />
   <link rel="canonical" href="https://nguyenthanhdat2004.github.io/OneDash/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="OneDash — Native macOS Menu Bar Utility" />
-  <meta property="og:description" content="A lightweight macOS menu bar utility combining system monitoring, keyboard lock, window management, quick mirror, and clipboard history." />
+  <meta property="og:description" content="Free, open-source (MIT) macOS menu bar utility combining Mach/BSD system monitoring, CGEventTap keyboard lock, window management, Quick Mirror, and clipboard history." />
   <meta property="og:url" content="https://nguyenthanhdat2004.github.io/OneDash/" />
   <meta property="og:image" content="https://github.com/user-attachments/assets/026417b7-2f71-4ea7-a203-c2b3b82096f9" />
 
@@ -39,10 +39,26 @@
     "operatingSystem": "macOS 14.0+",
     "applicationCategory": "UtilitiesApplication",
     "softwareVersion": "1.1.2",
-    "description": "A lightweight macOS menu bar utility combining real-time system monitoring, keyboard cleaning lock, 4-layout window manager, quick mirror, and clipboard history.",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "Free, open-source (MIT) macOS menu bar utility combining real-time CPU/RAM/Disk monitoring (Mach/BSD), Clean Mode keyboard lock (CGEventTap), 4-layout window manager, Quick Mirror camera preview, and Clipboard History.",
+    "featureList": [
+      "Real-time CPU, RAM, and Disk monitor",
+      "Clean Mode keyboard lock for cleaning MacBook",
+      "4-layout Window Management (Left, Center, Max, Right)",
+      "Quick Mirror instant camera preview",
+      "Clipboard History with deduplication"
+    ],
     "url": "https://nguyenthanhdat2004.github.io/OneDash/",
     "downloadUrl": "https://github.com/NguyenThanhDat2004/OneDash/releases/latest",
-    "author": { "@type": "Person", "name": "Nguyễn Thành Đạt" },
+    "codeRepository": "https://github.com/NguyenThanhDat2004/OneDash",
+    "sameAs": [
+      "https://github.com/NguyenThanhDat2004/OneDash"
+    ],
+    "author": {
+      "@type": "Person",
+      "name": "Nguyễn Thành Đạt",
+      "sameAs": "https://github.com/NguyenThanhDat2004"
+    },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -542,10 +558,10 @@
     .hero-logo-caption { font-size: 0.84rem; color: var(--muted); }
 
     h1 {
-      font-size: clamp(1.85rem, 4.2vw, 2.7rem);
+      font-size: clamp(1.75rem, 3.6vw, 2.35rem);
       font-weight: 760;
       letter-spacing: -0.025em;
-      line-height: 1.15;
+      line-height: 1.18;
       margin-bottom: 16px;
     }
 
@@ -1505,7 +1521,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 26px;
-      margin-bottom: 56px;
+      margin-bottom: 32px;
       box-shadow: var(--glass-rim), var(--card-shadow);
       transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
@@ -1541,6 +1557,72 @@
       line-height: 1.55;
       -webkit-overflow-scrolling: touch;
     }
+
+    /* ---------- FAQ ---------- */
+    .faq {
+      background: var(--glass-sheen), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      margin-bottom: 56px;
+      box-shadow: var(--glass-rim), var(--card-shadow);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .faq-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      transition: border-color 0.2s ease, background 0.35s ease;
+    }
+
+    .faq-item[open] { border-color: var(--border-strong); }
+
+    .faq-item summary {
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after { content: "−"; }
+
+    .faq-item p {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .faq-item a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-strong);
+      font-weight: 600;
+    }
+
+    .faq-item a:hover { color: var(--accent-hover); }
 
     /* ---------- Footer ---------- */
     footer {
@@ -1601,7 +1683,8 @@
       .feature-face { padding: 16px; }
       .feature-card-inner { min-height: 234px; }
 
-      .install { padding: 18px 16px; margin-bottom: 40px; }
+      .install { padding: 18px 16px; margin-bottom: 24px; }
+      .faq { padding: 18px 16px; margin-bottom: 40px; }
       pre { font-size: 0.78rem; padding: 12px; }
 
       .snow-hud { right: 10px; left: 10px; bottom: 10px; justify-content: center; text-align: center; font-size: 0.72rem; }
@@ -1630,7 +1713,7 @@
   <!-- Canvas tuyết rơi đọng lại & mini-game người tuyết (chỉ hiện trong Dark Mode khi chọn Anh / Nga) -->
   <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
   <div class="snow-hud" id="snowHud">
-    <span id="snowHint">Sweep bottom snow to roll a snowman ☃️</span>
+    <span id="snowHint">Sweep bottom snow to roll &amp; stack a snowman</span>
   </div>
 
   <!-- LOGO SVG ĐỐI XỨNG CHUẨN -->
@@ -1833,9 +1916,9 @@
           </div>
         </div>
 
-        <h1 data-i18n="hero_title">Your macOS menu bar, refined.</h1>
+        <h1 data-i18n="hero_title">OneDash — Free, open-source macOS menu bar utility.</h1>
         <p class="subtitle" data-i18n="hero_subtitle">
-          A lightweight macOS menu bar utility that brings everyday tools together — real-time system monitoring, keyboard cleaning lock, window snapping, quick camera mirror, and clipboard history in one clean panel.
+          A free, open-source (MIT) macOS menu bar utility built into one lightweight NSPanel — real-time Mach/BSD system monitoring, Clean Mode keyboard lock, window management, Quick Mirror, and clipboard history.
         </p>
 
         <div class="cta-group">
@@ -1846,7 +1929,7 @@
             View Releases on GitHub
           </a>
         </div>
-        <div class="meta-note" data-i18n="meta_note">Free to use · Low resource usage · Built for macOS</div>
+        <div class="meta-note" data-i18n="meta_note">Free to use · MIT License · Built for macOS</div>
       </div>
 
       <!-- Mockup tương tác -->
@@ -2020,7 +2103,7 @@
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
               <h3 data-i18n="f1_title">Real-Time System Monitor</h3>
-              <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.</p>
+              <p data-i18n="f1_desc">Track your Mac's CPU, memory (RAM), and storage usage live via Mach/BSD telemetry through simple, easy-to-read visual bars.</p>
               <div class="flip-cue">
                 <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
                 <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
@@ -2098,7 +2181,7 @@
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
               <h3 data-i18n="f3_title">Clean Mode (Keyboard Lock)</h3>
-              <p data-i18n="f3_desc">Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.</p>
+              <p data-i18n="f3_desc">Temporarily lock your MacBook keyboard to clean it safely via CGEventTap, preventing random keypresses or playback changes.</p>
               <div class="flip-cue">
                 <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
                 <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
@@ -2204,7 +2287,7 @@
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
               <h3 data-i18n="f4_title">Window Management</h3>
-              <p data-i18n="f4_desc">Organize your workspace faster by snapping the active window into clean, balanced positions on screen.</p>
+              <p data-i18n="f4_desc">A free window manager for macOS that snaps the active window into clean, balanced positions on screen.</p>
               <div class="flip-cue">
                 <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
                 <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
@@ -2272,7 +2355,7 @@
           <div class="feature-card-inner">
             <div class="feature-face feature-front">
               <h3 data-i18n="f6_title">Clean Floating Panel</h3>
-              <p data-i18n="f6_desc">A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.</p>
+              <p data-i18n="f6_desc">A crisp, translucent floating NSPanel designed to blend naturally into macOS — open source under the MIT license.</p>
               <div class="flip-cue">
                 <span class="hint-hover" data-i18n="card_flip_hint">Hover for demo</span>
                 <span class="hint-tap" data-i18n="card_tap_hint">Tap for demo</span>
@@ -2328,6 +2411,28 @@
       </ol>
       <pre>xattr -dr com.apple.quarantine /Applications/OneDash.app
 open /Applications/OneDash.app</pre>
+    </section>
+
+    <section id="faq" class="faq reveal">
+      <h2 data-i18n="faq_heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary data-i18n="faq_q1">Is OneDash free and open-source?</summary>
+          <p data-i18n-html="faq_a1">Yes. OneDash is free and open-source under the <strong>MIT License</strong>. You can inspect the source code, review its permissions, or build it yourself from the <a href="https://github.com/NguyenThanhDat2004/OneDash">OneDash repository on GitHub</a>.</p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq_q2">Why does macOS show a warning when opening OneDash?</summary>
+          <p data-i18n-html="faq_a2">Apps downloaded outside the Mac App Store can trigger a macOS Gatekeeper warning on first launch. After dragging <strong>OneDash.app</strong> into <code>/Applications</code>, run <code>xattr -dr com.apple.quarantine /Applications/OneDash.app</code> in Terminal once to remove the quarantine attribute.</p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq_q3">Does Quick Mirror upload or record camera video?</summary>
+          <p data-i18n="faq_a3">No. Quick Mirror processes your camera feed strictly locally on your device — both in the macOS app and in the live preview on this page. No video is recorded, stored, or uploaded anywhere.</p>
+        </details>
+        <details class="faq-item">
+          <summary data-i18n="faq_q4">How do I unlock the keyboard in Clean Mode?</summary>
+          <p data-i18n="faq_a4">When you finish wiping your MacBook keyboard, click the OneDash icon in the macOS menu bar to turn off Clean Mode and unlock all keys immediately.</p>
+        </details>
+      </div>
     </section>
 
     <footer class="reveal">
@@ -2900,11 +3005,11 @@ open /Applications/OneDash.app</pre>
         pill_light: 'Lightweight',
         pill_free: 'Free to Use',
         hero_caption: 'macOS Menu Bar Utility',
-        hero_title: 'Your macOS menu bar, refined.',
-        hero_subtitle: 'A lightweight macOS menu bar utility that brings everyday tools together — real-time system monitoring, keyboard cleaning lock, window snapping, quick camera mirror, and clipboard history in one clean panel.',
+        hero_title: 'OneDash — Free, open-source macOS menu bar utility.',
+        hero_subtitle: 'A free, open-source (MIT) macOS menu bar utility built into one lightweight NSPanel — real-time Mach/BSD system monitoring, Clean Mode keyboard lock, window management, Quick Mirror, and clipboard history.',
         btn_download: 'Download Latest Release',
         btn_github: 'View Releases on GitHub',
-        meta_note: 'Free to use · Low resource usage · Built for macOS',
+        meta_note: 'Free to use · MIT License · Built for macOS',
         panel_sub: 'System Tools',
         panel_monitor: 'System Monitor',
         panel_live: 'Live',
@@ -2947,27 +3052,36 @@ open /Applications/OneDash.app</pre>
         dm_clip_2: 'Meeting notes',
         dm_clip_3: 'Duplicate skipped',
         f1_title: 'Real-Time System Monitor',
-        f1_desc: "Track your Mac's CPU, memory (RAM), and storage usage live through simple, easy-to-read visual bars.",
+        f1_desc: "Track your Mac's CPU, memory (RAM), and storage usage live via Mach/BSD telemetry through simple, easy-to-read visual bars.",
         f1_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar anytime to view current usage stats right at the top of the panel.',
         f2_title: 'Quick Mirror',
         f2_desc: 'Check your camera instantly from the menu bar before joining meetings or video calls, without opening heavy apps.',
         f2_use: '<strong>How to use:</strong> Click the Play button next to Quick Mirror to turn on your live local camera preview, and click Stop to turn it off.',
         f3_title: 'Clean Mode (Keyboard Lock)',
-        f3_desc: 'Temporarily lock your physical MacBook keyboard so you can wipe away dust without pressing random keys or changing playback.',
+        f3_desc: 'Temporarily lock your MacBook keyboard to clean it safely via CGEventTap, preventing random keypresses or playback changes.',
         f3_use: '<strong>How to use:</strong> Turn on the Clean Mode toggle before cleaning. When finished, click the OneDash icon in the menu bar to unlock.',
         f4_title: 'Window Management',
-        f4_desc: 'Organize your workspace faster by snapping the active window into clean, balanced positions on screen.',
+        f4_desc: 'A free window manager for macOS that snaps the active window into clean, balanced positions on screen.',
         f4_use: '<strong>How to use:</strong> Click the window you want to arrange, open OneDash, and choose <strong>Left</strong>, <strong>Center</strong>, <strong>Max</strong>, or <strong>Right</strong>.',
         f5_title: 'Clipboard History',
         f5_desc: 'Keep your recently copied items neatly organized in one place and avoid cluttered duplicate entries automatically.',
         f5_use: '<strong>How to use:</strong> Copy text normally as you work. Click the Clipboard History row to open the list, copy an item again, or clear it.',
         f6_title: 'Clean Floating Panel',
-        f6_desc: 'A crisp, translucent floating panel designed to blend naturally into macOS so every everyday tool stays one click away.',
+        f6_desc: 'A crisp, translucent floating NSPanel designed to blend naturally into macOS — open source under the MIT license.',
         f6_use: '<strong>How to use:</strong> Click the OneDash icon in the menu bar to open it anywhere. Click outside the panel or press <code>Esc</code> to dismiss.',
         install_heading: 'Installation & Quick Start',
         install_step1: 'Download <code>OneDash-v1.1.2.dmg</code> from Releases, open it, and drag <strong>OneDash.app</strong> into your <code>/Applications</code> folder.',
         install_step2: 'Launch OneDash. If macOS displays a warning because the app is downloaded outside the App Store, open Terminal and run the command below once:',
         install_step3: 'Open <strong>System Settings → Privacy &amp; Security</strong> and allow <strong>Accessibility</strong> (for Clean Mode &amp; Window Management) and <strong>Camera</strong> (for Quick Mirror).',
+        faq_heading: 'Frequently Asked Questions',
+        faq_q1: 'Is OneDash free and open-source?',
+        faq_a1: 'Yes. OneDash is free and open-source under the <strong>MIT License</strong>. You can inspect the source code, review its permissions, or build it yourself from the <a href="https://github.com/NguyenThanhDat2004/OneDash">OneDash repository on GitHub</a>.',
+        faq_q2: 'Why does macOS show a warning when opening OneDash?',
+        faq_a2: 'Apps downloaded outside the Mac App Store can trigger a macOS Gatekeeper warning on first launch. After dragging <strong>OneDash.app</strong> into <code>/Applications</code>, run <code>xattr -dr com.apple.quarantine /Applications/OneDash.app</code> in Terminal once to remove the quarantine attribute.',
+        faq_q3: 'Does Quick Mirror upload or record camera video?',
+        faq_a3: 'No. Quick Mirror processes your camera feed strictly locally on your device — both in the macOS app and in the live preview on this page. No video is recorded, stored, or uploaded anywhere.',
+        faq_q4: 'How do I unlock the keyboard in Clean Mode?',
+        faq_a4: 'When you finish wiping your MacBook keyboard, click the OneDash icon in the macOS menu bar to turn off Clean Mode and unlock all keys immediately.',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Requires macOS 14.0+',
         footer_issue: 'Report an Issue',
         footer_coffee: 'Buy me a coffee',
@@ -2982,11 +3096,11 @@ open /Applications/OneDash.app</pre>
         pill_light: 'Gọn nhẹ',
         pill_free: 'Miễn phí',
         hero_caption: 'Tiện ích Menu Bar cho macOS',
-        hero_title: 'Thanh menu bar macOS, gọn gàng hơn.',
-        hero_subtitle: 'Tiện ích menu bar gọn nhẹ giúp gom các công cụ dùng hằng ngày vào một nơi — theo dõi hiệu năng máy theo thời gian thực, khóa bàn phím khi vệ sinh, sắp xếp cửa sổ, soi camera nhanh và lưu lịch sử clipboard.',
+        hero_title: 'OneDash — Tiện ích menu bar macOS miễn phí, mã nguồn mở.',
+        hero_subtitle: 'Tiện ích menu bar miễn phí, mã nguồn mở (MIT) trong một bảng nổi NSPanel gọn nhẹ — theo dõi hiệu năng Mach/BSD trực tiếp, khóa phím Clean Mode, quản lý cửa sổ, soi camera nhanh và lưu lịch sử clipboard.',
         btn_download: 'Tải bản phát hành mới nhất',
         btn_github: 'Xem bản tải trên GitHub',
-        meta_note: 'Miễn phí · Chạy nhẹ nhàng · Thiết kế dành riêng cho macOS',
+        meta_note: 'Miễn phí · Giấy phép MIT · Dành riêng cho macOS',
         panel_sub: 'Công cụ hệ thống',
         panel_monitor: 'Giám sát hệ thống',
         panel_live: 'Trực tiếp',
@@ -3029,27 +3143,36 @@ open /Applications/OneDash.app</pre>
         dm_clip_2: 'Ghi chú họp',
         dm_clip_3: 'Tự lọc trùng',
         f1_title: 'Giám sát hệ thống thời gian thực',
-        f1_desc: 'Theo dõi trực tiếp mức sử dụng CPU, bộ nhớ RAM và dung lượng ổ đĩa của máy Mac qua các thanh hiển thị trực quan, dễ nhìn.',
+        f1_desc: 'Theo dõi trực tiếp mức CPU, bộ nhớ RAM và ổ đĩa qua API Mach/BSD bằng các thanh hiển thị trực quan, dễ nhìn.',
         f1_use: '<strong>Cách dùng:</strong> Nhấn vào biểu tượng OneDash trên thanh menu bar bất kỳ lúc nào để xem nhanh tình trạng máy ngay ở đầu bảng.',
         f2_title: 'Quick Mirror (Soi camera nhanh)',
         f2_desc: 'Kiểm tra nhanh góc quay trước khi vào cuộc họp trực tuyến ngay trên thanh menu bar mà không cần mở ứng dụng nặng.',
         f2_use: '<strong>Cách dùng:</strong> Nhấn nút Play cạnh Quick Mirror để bật camera xem trước trực tiếp trên máy bạn, và nhấn Dừng để tắt.',
         f3_title: 'Clean Mode (Khóa bàn phím)',
-        f3_desc: 'Tạm khóa bàn phím vật lý để bạn thoải mái lau bụi, vệ sinh MacBook mà không lo bấm nhầm phím tắt hay nhảy nhạc.',
+        f3_desc: 'Tạm khóa bàn phím MacBook qua CGEventTap để lau bụi an toàn, tránh bấm nhầm phím tắt hay nhảy nhạc.',
         f3_use: '<strong>Cách dùng:</strong> Gạt công tắc Clean Mode sang bật trước khi lau phím. Khi vệ sinh xong, nhấn biểu tượng OneDash trên thanh menu bar để mở khóa.',
         f4_title: 'Quản lý cửa sổ',
-        f4_desc: 'Sắp xếp không gian làm việc gọn gàng hơn chỉ bằng một chạm với 4 bố cục căn chỉnh cửa sổ sẵn có.',
+        f4_desc: 'Công cụ quản lý cửa sổ macOS miễn phí, giúp căn chỉnh nhanh cửa sổ đang dùng vào 4 bố cục gọn gàng.',
         f4_use: '<strong>Cách dùng:</strong> Chọn cửa sổ cần sắp xếp, mở OneDash rồi nhấn <strong>Trái</strong>, <strong>Giữa</strong>, <strong>Đầy</strong> hoặc <strong>Phải</strong>.',
         f5_title: 'Lịch sử Clipboard',
         f5_desc: 'Lưu lại các nội dung bạn vừa sao chép một cách gọn gàng, tự động hạn chế các mục trùng lặp để dễ tìm lại khi cần.',
         f5_use: '<strong>Cách dùng:</strong> Sao chép nội dung như bình thường. Nhấn vào dòng Lịch sử Clipboard để mở danh sách, chọn sao chép lại hoặc xóa bớt.',
         f6_title: 'Bảng điều khiển nổi gọn gàng',
-        f6_desc: 'Thiết kế nổi trong suốt hài hòa với macOS, giúp mọi tiện ích hằng ngày luôn sẵn sàng chỉ sau một cú nhấp chuột.',
+        f6_desc: 'Bảng nổi NSPanel trong suốt hài hòa với macOS — mã nguồn mở theo giấy phép MIT để mọi tiện ích luôn sẵn sàng.',
         f6_use: '<strong>Cách dùng:</strong> Nhấn biểu tượng OneDash trên menu bar để mở ở bất kỳ đâu. Nhấn ra ngoài bảng hoặc bấm phím <code>Esc</code> để đóng nhanh.',
         install_heading: 'Hướng dẫn cài đặt & bắt đầu nhanh',
         install_step1: 'Tải file <code>OneDash-v1.1.2.dmg</code> từ trang Releases, mở file và kéo <strong>OneDash.app</strong> vào thư mục <code>/Applications</code>.',
         install_step2: 'Mở OneDash. Nếu macOS hiện cảnh báo ứng dụng tải ngoài App Store, mở Terminal và chạy lệnh bên dưới một lần:',
         install_step3: 'Vào <strong>Cài đặt hệ thống (System Settings) → Quyền riêng tư &amp; Bảo mật</strong>, bật quyền <strong>Trợ năng (Accessibility)</strong> cho Clean Mode / Quản lý cửa sổ và quyền <strong>Camera</strong> cho Quick Mirror.',
+        faq_heading: 'Câu hỏi thường gặp',
+        faq_q1: 'OneDash có miễn phí và mã nguồn mở không?',
+        faq_a1: 'Có. OneDash hoàn toàn miễn phí và là mã nguồn mở theo <strong>giấy phép MIT</strong>. Bạn có thể xem mã nguồn, kiểm tra quyền truy cập hoặc tự build trực tiếp tại <a href="https://github.com/NguyenThanhDat2004/OneDash">repo OneDash trên GitHub</a>.',
+        faq_q2: 'Vì sao macOS hiện cảnh báo khi mở OneDash lần đầu?',
+        faq_a2: 'Ứng dụng tải ngoài Mac App Store có thể kích hoạt cảnh báo bảo mật Gatekeeper khi mở lần đầu. Sau khi kéo <strong>OneDash.app</strong> vào <code>/Applications</code>, chạy lệnh <code>xattr -dr com.apple.quarantine /Applications/OneDash.app</code> trong Terminal một lần để gỡ cờ cách ly.',
+        faq_q3: 'Quick Mirror có ghi hình hay tải video camera lên mạng không?',
+        faq_a3: 'Không. Quick Mirror chỉ xử lý hình ảnh camera cục bộ ngay trên thiết bị của bạn — cả trong ứng dụng macOS lẫn bản xem trước trực tiếp trên trang này. Không có video nào bị ghi lại, lưu trữ hay gửi đi.',
+        faq_q4: 'Làm sao để mở khóa bàn phím khi đang ở Clean Mode?',
+        faq_a4: 'Khi lau xong bàn phím MacBook, bạn chỉ cần nhấn vào biểu tượng OneDash trên thanh menu bar để tắt Clean Mode và mở khóa toàn bộ phím ngay lập tức.',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Yêu cầu macOS 14.0+',
         footer_issue: 'Báo lỗi',
         footer_coffee: 'Mua cho tôi một ly cà phê',
@@ -3064,11 +3187,11 @@ open /Applications/OneDash.app</pre>
         pill_light: 'Лёгкая',
         pill_free: 'Бесплатно',
         hero_caption: 'Утилита для строки меню macOS',
-        hero_title: 'Строка меню macOS — ничего лишнего.',
-        hero_subtitle: 'Лёгкая утилита для строки меню macOS, объединяющая повседневные инструменты: мониторинг системы в реальном времени, блокировку клавиатуры для чистки, управление окнами, быстрое зеркало и историю буфера обмена.',
+        hero_title: 'OneDash — Бесплатная open-source утилита для строки меню macOS.',
+        hero_subtitle: 'Бесплатная утилита с открытым кодом (MIT) в одной лёгкой панели NSPanel: мониторинг Mach/BSD в реальном времени, блокировка клавиатуры для чистки, управление окнами, быстрое зеркало и история буфера обмена.',
         btn_download: 'Скачать последний релиз',
         btn_github: 'Страница загрузок GitHub',
-        meta_note: 'Бесплатно · Минимум ресурсов · Создано для macOS',
+        meta_note: 'Бесплатно · Лицензия MIT · Создано для macOS',
         panel_sub: 'Системные утилиты',
         panel_monitor: 'Монитор системы',
         panel_live: 'Онлайн',
@@ -3111,27 +3234,36 @@ open /Applications/OneDash.app</pre>
         dm_clip_2: 'Заметки',
         dm_clip_3: 'Дубль скрыт',
         f1_title: 'Мониторинг системы в реальном времени',
-        f1_desc: 'Отслеживайте загрузку процессора (CPU), памяти (RAM) и свободное место на диске по наглядным шкалам.',
+        f1_desc: 'Отслеживайте загрузку CPU, памяти (RAM) и диска через Mach/BSD по наглядным шкалам в реальном времени.',
         f1_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню, чтобы сразу увидеть текущие показатели в верхней части панели.',
         f2_title: 'Быстрое зеркало (Quick Mirror)',
         f2_desc: 'Быстро проверьте камеру и внешний вид перед онлайн-встречей прямо из строки меню без запуска тяжёлых программ.',
         f2_use: '<strong>Как пользоваться:</strong> Нажмите Play рядом с «Быстрое зеркало», чтобы включить локальный предпросмотр камеры, и «Стоп», чтобы выключить.',
         f3_title: 'Режим чистки (блокировка клавиатуры)',
-        f3_desc: 'Временно блокирует встроенную клавиатуру MacBook, чтобы спокойно протереть её от пыли без случайных нажатий и переключения музыки.',
+        f3_desc: 'Временно блокирует клавиатуру MacBook через CGEventTap, чтобы спокойно протереть её без случайных нажатий.',
         f3_use: '<strong>Как пользоваться:</strong> Включите переключатель «Режим чистки» перед уборкой. По завершении нажмите на значок OneDash в строке меню, чтобы разблокировать.',
         f4_title: 'Управление окнами',
-        f4_desc: 'Упорядочивайте рабочее пространство быстрее, мгновенно располагая активное окно в нужном месте экрана.',
+        f4_desc: 'Бесплатный менеджер окон для macOS, который аккуратно располагает активное окно в нужной позиции экрана.',
         f4_use: '<strong>Как пользоваться:</strong> Выберите нужное окно, откройте OneDash и нажмите <strong>Слева</strong>, <strong>Центр</strong>, <strong>Макс.</strong> или <strong>Справа</strong>.',
         f5_title: 'История буфера обмена',
         f5_desc: 'Сохраняет недавно скопированные фрагменты в одном месте и автоматически убирает повторяющиеся записи.',
         f5_use: '<strong>Как пользоваться:</strong> Копируйте текст как обычно. Нажмите на строку «Буфер обмена», чтобы открыть список, повторно скопировать запись или очистить историю.',
         f6_title: 'Удобная всплывающая панель',
-        f6_desc: 'Аккуратная полупрозрачная панель гармонично вписывается в macOS, чтобы повседневные инструменты всегда были под рукой.',
+        f6_desc: 'Полупрозрачная панель NSPanel гармонично вписывается в macOS — открытый исходный код по лицензии MIT.',
         f6_use: '<strong>Как пользоваться:</strong> Нажмите на значок OneDash в строке меню для быстрого открытия. Чтобы закрыть панель, щёлкните вне её или нажмите <code>Esc</code>.',
         install_heading: 'Установка и быстрый старт',
         install_step1: 'Скачайте <code>OneDash-v1.1.2.dmg</code> со страницы релизов, откройте файл и перенесите <strong>OneDash.app</strong> в папку <code>/Applications</code>.',
         install_step2: 'Запустите OneDash. Если macOS покажет предупреждение о приложении не из App Store, откройте Терминал и выполните команду ниже один раз:',
         install_step3: 'Откройте <strong>Системные настройки → Конфиденциальность и безопасность</strong> и разрешите <strong>Универсальный доступ</strong> (для режима чистки и окон) и <strong>Камеру</strong> (для быстрого зеркала).',
+        faq_heading: 'Частые вопросы (FAQ)',
+        faq_q1: 'OneDash бесплатный и с открытым исходным кодом?',
+        faq_a1: 'Да. OneDash полностью бесплатен и распространяется по <strong>лицензии MIT</strong>. Вы можете изучить исходный код, проверить разрешения или собрать приложение самостоятельно в <a href="https://github.com/NguyenThanhDat2004/OneDash">репозитории OneDash на GitHub</a>.',
+        faq_q2: 'Почему macOS показывает предупреждение при первом запуске OneDash?',
+        faq_a2: 'Приложения, загруженные вне Mac App Store, могут вызывать предупреждение Gatekeeper при первом запуске. После переноса <strong>OneDash.app</strong> в <code>/Applications</code> один раз выполните команду <code>xattr -dr com.apple.quarantine /Applications/OneDash.app</code> в Терминале, чтобы снять атрибут карантина.',
+        faq_q3: 'Quick Mirror записывает или отправляет видео с камеры?',
+        faq_a3: 'Нет. Quick Mirror обрабатывает изображение с камеры исключительно локально на вашем устройстве — как в приложении для macOS, так и в живом предпросмотре на этой странице. Видео не записывается, не сохраняется и никуда не передаётся.',
+        faq_q4: 'Как разблокировать клавиатуру в режиме чистки (Clean Mode)?',
+        faq_a4: 'Когда закончите протирать клавиатуру MacBook, просто нажмите на значок OneDash в строке меню macOS, чтобы выключить Clean Mode и сразу вернуть работу всех клавиш.',
         footer_copy: '&copy; 2026 <strong>Nguyễn Thành Đạt</strong> · Требуется macOS 14.0+',
         footer_issue: 'Сообщить об ошибке',
         footer_coffee: 'Угостить кофе',
